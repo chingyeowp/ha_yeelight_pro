@@ -17,9 +17,13 @@ from pytest_homeassistant_custom_component.common import (
 
 from custom_components.yeelight_pro.binary_sensor import YeelightProBinarySensor
 from custom_components.yeelight_pro.const import DOMAIN
+from custom_components.yeelight_pro.entity_candidate_topology import (
+    iter_topology_entity_candidates,
+)
 from custom_components.yeelight_pro.fan import YeelightProFan
 from custom_components.yeelight_pro.light import YeelightProLight
 from custom_components.yeelight_pro.light_group import YeelightProGroupLight
+from custom_components.yeelight_pro.node_light import YeelightProNodeLight
 from custom_components.yeelight_pro.sensor import YeelightProSensor
 from custom_components.yeelight_pro.switch import YeelightProSwitch
 
@@ -112,6 +116,38 @@ async def test_mesh_group_entity_id_is_house_then_group(
     )
 
     assert entity_id == "light.pang_dining_track_lights"
+
+
+@pytest.mark.parametrize(
+    ("node_kind", "node_id", "expected_entity_id", "expected_name"),
+    [
+        ("house", "12345", "light.pang", "Pang"),
+        ("room", "r1", "light.pang_dining", "Pang Dining"),
+    ],
+)
+async def test_node_light_entity_id_does_not_repeat_house_name(
+    hass: HomeAssistant,
+    mock_coordinator,
+    node_kind: str,
+    node_id: str,
+    expected_entity_id: str,
+    expected_name: str,
+) -> None:
+    """整屋总控灯与家庭设备同名时只显示一次家庭名; 房间总控灯仍为 家庭名 + 房间名."""
+    mock_coordinator.houses = [{"id": 12345, "name": "Pang"}]
+    mock_coordinator.rooms = [{"id": "r1", "name": "Dining"}]
+    light = YeelightProNodeLight(mock_coordinator, node_kind, node_id)
+
+    entity_id = await _registered_entity_id(hass, "light", light)
+
+    assert entity_id == expected_entity_id
+    assert hass.states.get(entity_id).attributes["friendly_name"] == expected_name
+    candidate = next(
+        c
+        for c in iter_topology_entity_candidates(mock_coordinator, analytics_enabled=False)
+        if c.unique_id == light.unique_id
+    )
+    assert candidate.name == light.name
 
 
 async def test_raw_single_switch_entity_id_is_device_name_once(

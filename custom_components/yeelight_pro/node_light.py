@@ -27,9 +27,9 @@ from .light_group import (
 )
 from .node_metadata import (
     node_kind_icon,
+    node_light_entity_name,
     node_light_unique_id,
     topology_node_id,
-    topology_node_name,
     topology_node_params,
 )
 from .utils import to_bool
@@ -83,7 +83,9 @@ class YeelightProNodeLight(CoordinatorEntity[YeelightProCoordinator], LightEntit
         node = self._node
         if node is None:
             return None
-        return topology_node_name(node, self._node_kind, self._node_id)
+        return node_light_entity_name(
+            self.coordinator, node, self._node_kind, self._node_id
+        )
 
     @property
     def device_info(self) -> DeviceInfo:
