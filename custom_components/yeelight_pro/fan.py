@@ -108,8 +108,7 @@ class YeelightProFan(CoordinatorEntity[YeelightProCoordinator], FanEntity):
         projection = self._projection
         if projection is not None:
             return projection.name
-        if self.coordinator.get_device(self._device_id) is not None:
-            # has_entity_name: None lets HA show the device name once.
+        if self.coordinator.get_device(self._device_id):
             return None
         return f"Fan {self._device_id}"
 

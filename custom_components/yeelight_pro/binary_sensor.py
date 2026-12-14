@@ -110,7 +110,6 @@ class YeelightProBinarySensor(CoordinatorEntity[YeelightProCoordinator], BinaryS
         if projection is not None:
             return projection.name
         if self.coordinator.get_device(self._device_id) is not None:
-            # has_entity_name: None lets HA show the device name once.
             return None
         return f"Binary Sensor {self._device_id}"
 

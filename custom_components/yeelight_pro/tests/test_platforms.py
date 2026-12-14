@@ -42,7 +42,6 @@ class TestYeelightProLight:
         light = YeelightProLight(mock_coordinator, 12345)
         assert light.device_info is not None
 
-
     @pytest.mark.asyncio
     async def test_turn_on_ignores_color_temp_for_rgb_only_light(self, mock_coordinator):
         """无色温彩光灯被误传色温时，不应向设备下发 ct。"""

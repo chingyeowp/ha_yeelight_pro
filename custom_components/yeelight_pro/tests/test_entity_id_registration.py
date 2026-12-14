@@ -1,10 +1,4 @@
-"""Entity IDs that Home Assistant registers for new Yeelight Pro entities.
-
-These tests go through HA's real EntityPlatform and entity registry, so they
-check the entity_id users actually get, not the integration's naming helpers.
-HA prefixes the device name for ``has_entity_name`` entities itself; the
-integration must not prefix it again.
-"""
+"""HA 实际注册的 entity_id 测试."""
 
 from __future__ import annotations
 

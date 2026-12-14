@@ -27,7 +27,7 @@ def house_name_from_data(entry_data: Mapping[str, Any] | None) -> str:
 
 
 def house_device_info(coordinator: Any) -> DeviceInfo:
-    """Return shared device information for house-level entities."""
+    """返回家庭级辅助实体共享的 HA device_info。"""
     house_id = _text(getattr(coordinator, "house_id", None)) or "0"
     base_name = _coordinator_house_name(coordinator) or house_name_from_data(
         getattr(coordinator, "entry_data", None)
