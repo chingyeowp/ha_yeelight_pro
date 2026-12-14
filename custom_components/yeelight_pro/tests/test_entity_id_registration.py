@@ -59,7 +59,7 @@ async def test_main_light_entity_id_is_device_name_once(
     hass: HomeAssistant,
     mock_coordinator,
 ) -> None:
-    """单主灯 entity_id 只包含一次设备名 (light.lvrm1_cove)."""
+    """单主灯 entity_id 只包含一次设备名 (light.lounge_cove)."""
     mock_coordinator.get_device.return_value = _named_device(
         projection_payload(
             device_id="304784333",
@@ -68,14 +68,14 @@ async def test_main_light_entity_id_is_device_name_once(
             component_category="color temperature light",
             state={"p": True, "l": 80, "ct": 4000},
         ),
-        "LVRM1 Cove",
+        "Lounge Cove",
     )
 
     entity_id = await _registered_entity_id(
         hass, "light", YeelightProLight(mock_coordinator, 304784333)
     )
 
-    assert entity_id == "light.lvrm1_cove"
+    assert entity_id == "light.lounge_cove"
 
 
 async def test_switch_channel_entity_id_is_device_then_channel(
@@ -108,21 +108,21 @@ async def test_mesh_group_entity_id_is_house_then_group(
     mock_coordinator,
 ) -> None:
     """灯组 entity_id 是 家庭名 + 灯组名, 不重复家庭设备名."""
-    mock_coordinator.houses = [{"id": 12345, "name": "Pang"}]
+    mock_coordinator.houses = [{"id": 12345, "name": "Maple House"}]
     mock_coordinator.groups = [{"id": "group_1", "name": "Dining Track Lights"}]
 
     entity_id = await _registered_entity_id(
         hass, "light", YeelightProGroupLight(mock_coordinator, "group_1")
     )
 
-    assert entity_id == "light.pang_dining_track_lights"
+    assert entity_id == "light.maple_house_dining_track_lights"
 
 
 @pytest.mark.parametrize(
     ("node_kind", "node_id", "expected_entity_id", "expected_name"),
     [
-        ("house", "12345", "light.pang", "Pang"),
-        ("room", "r1", "light.pang_dining", "Pang Dining"),
+        ("house", "12345", "light.maple_house", "Maple House"),
+        ("room", "r1", "light.maple_house_dining", "Maple House Dining"),
     ],
 )
 async def test_node_light_entity_id_does_not_repeat_house_name(
@@ -134,7 +134,7 @@ async def test_node_light_entity_id_does_not_repeat_house_name(
     expected_name: str,
 ) -> None:
     """整屋总控灯与家庭设备同名时只显示一次家庭名; 房间总控灯仍为 家庭名 + 房间名."""
-    mock_coordinator.houses = [{"id": 12345, "name": "Pang"}]
+    mock_coordinator.houses = [{"id": 12345, "name": "Maple House"}]
     mock_coordinator.rooms = [{"id": "r1", "name": "Dining"}]
     light = YeelightProNodeLight(mock_coordinator, node_kind, node_id)
 
@@ -212,19 +212,19 @@ async def test_existing_doubled_entity_id_survives_readd(
             component_category="color temperature light",
             state={"p": True, "l": 80, "ct": 4000},
         ),
-        "LVRM1 Cove",
+        "Lounge Cove",
     )
     light = YeelightProLight(mock_coordinator, 304784333)
     er.async_get(hass).async_get_or_create(
         "light",
         DOMAIN,
         light.unique_id,
-        suggested_object_id="lvrm1_cove_lvrm1_cove",
+        suggested_object_id="lounge_cove_lounge_cove",
     )
 
     entity_id = await _registered_entity_id(hass, "light", light)
 
-    assert entity_id == "light.lvrm1_cove_lvrm1_cove"
+    assert entity_id == "light.lounge_cove_lounge_cove"
 
 
 def test_no_entity_overrides_suggested_object_id() -> None:

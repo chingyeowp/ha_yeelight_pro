@@ -17,12 +17,12 @@ All notable changes to the Yeelight Pro integration will be documented in this f
 - Rename the "enter gateway address manually" option key from `_manual` to
   `manual`, because hassfest rejects translation keys that start with `_`.
 - Stop repeating the device name in new entity IDs, such as
-  `light.lvrm1_cove_lvrm1_cove` or
-  `light.pang_deng_zu_pang_deng_zu_dining_track_lights`. Entities no longer
-  suggest their own object id; Home Assistant adds the device name once
-  (and, on recent HA versions, the area name in front of it, so
-  `light.foyer_foyer_cove_strip` is expected for a "Foyer Cove Strip" device
-  in a "Foyer" area).
+  `light.lounge_cove_lounge_cove` or
+  `light.maple_house_deng_zu_maple_house_deng_zu_dining_track_lights`.
+  Entities no longer suggest their own object id; Home Assistant adds the
+  device name once (and, on recent HA versions, the area name in front of
+  it, so `light.foyer_foyer_cove_strip` is expected for a "Foyer Cove
+  Strip" device in a "Foyer" area).
 - Give the shared house device one stable name. Mesh groups, scenes,
   topology selects and room/area/house masters used different suffixes
   (`灯组`, `场景`, `拓扑`, `…总控`) on the same device, so its name changed
