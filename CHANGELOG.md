@@ -12,6 +12,8 @@ All notable changes to the Yeelight Pro integration will be documented in this f
   frame and waits up to 2 s for the reply at setup, so startup raises no
   "device topology changed" repair. WiFi panels have no room request and
   are unchanged.
+- Load the config flow again on Home Assistant 2024.1 to 2024.3, which do not
+  have `ConfigFlowResult`.
 
 ## [1.0.7] - 2026-12-10
 
