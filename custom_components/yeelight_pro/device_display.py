@@ -146,7 +146,13 @@ def suggested_entity_object_id(
     entity_name: Any = None,
     fallback_id: Any = None,
 ) -> str | None:
-    """Return a friendly HA object-id seed for device-backed entities."""
+    """Return the full ``<device> <entity>`` object id for registry reconciliation.
+
+    Only entity-candidate reconciliation may use this: it passes the result
+    straight to ``async_generate_entity_id``. Entities must not return it from
+    ``suggested_object_id``; with ``has_entity_name`` HA already prefixes the
+    device name, so the device name would appear twice in the entity_id.
+    """
     if not isinstance(payload, Mapping):
         return None
 

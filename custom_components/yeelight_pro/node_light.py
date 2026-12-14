@@ -16,7 +16,6 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
-from .device_display import suggested_entity_object_id
 from .entity_errors import raise_service_error
 from .house_metadata import house_device_info
 from .identity import coordinator_identity_scope
@@ -28,7 +27,6 @@ from .light_group import (
 )
 from .node_metadata import (
     node_kind_icon,
-    node_kind_label,
     node_light_unique_id,
     topology_node_id,
     topology_node_name,
@@ -90,19 +88,7 @@ class YeelightProNodeLight(CoordinatorEntity[YeelightProCoordinator], LightEntit
     @property
     def device_info(self) -> DeviceInfo:
         """返回关联的家庭设备信息。"""
-        return house_device_info(
-            self.coordinator,
-            name_suffix=f"{node_kind_label(self._node_kind)}总控",
-        )
-
-    @property
-    def suggested_object_id(self) -> str | None:
-        """返回 HA 首次注册时使用的友好实体 ID 建议。"""
-        return suggested_entity_object_id(
-            self.device_info,
-            entity_name=self.name,
-            fallback_id=f"{self._node_kind}_{self._node_id}",
-        )
+        return house_device_info(self.coordinator)
 
     @property
     def available(self) -> bool:
