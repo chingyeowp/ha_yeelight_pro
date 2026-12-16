@@ -4,18 +4,18 @@ All notable changes to the Yeelight Pro integration will be documented in this f
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-12-15
+
 ### Fixed
 
-- Import rooms in LAN Gateway Mode, so LAN devices get their Home Assistant
-  areas and the Active room selector lists the gateway's rooms. The
-  integration now requests `gateway_get.room` after each gateway topology
-  frame and waits up to 2 s for the reply at setup, so startup raises no
-  "device topology changed" repair. WiFi panels have no room request and
-  are unchanged.
-- Load the config flow again on Home Assistant 2024.1 to 2024.3, which do not
-  have `ConfigFlowResult`.
-- Rename the "enter gateway address manually" option key from `_manual` to
-  `manual`, because hassfest rejects translation keys that start with `_`.
+- Stop LAN Gateway Mode from adding an event entity that no button can
+  trigger on scene panels and knobs whose product is in the catalog, such as
+  `scene_panel_7` on 6-button panels, `scene_panel_5` on 4-button panels, and
+  `knob_switch_2` on knobs. On knobs this extra entity also made `knob.spin`
+  events ambiguous, so the real knob entity never fired. Devices that are not
+  in the catalog keep their LAN event entity. Entities already registered by
+  earlier versions stay as unavailable until removed with
+  `yeelight_pro.cleanup_registry` or by hand.
 - Stop repeating the device name in new entity IDs, such as
   `light.lounge_cove_lounge_cove` or
   `light.maple_house_deng_zu_maple_house_deng_zu_dining_track_lights`.
@@ -23,10 +23,28 @@ All notable changes to the Yeelight Pro integration will be documented in this f
   device name once (and, on recent HA versions, the area name in front of
   it, so `light.foyer_foyer_cove_strip` is expected for a "Foyer Cove
   Strip" device in a "Foyer" area).
+- Import rooms in LAN Gateway Mode, so LAN devices get their Home Assistant
+  areas and the Active room selector lists the gateway's rooms. The
+  integration now requests `gateway_get.room` after each gateway topology
+  frame and waits up to 2 s for the reply at setup, so startup raises no
+  "device topology changed" repair. WiFi panels have no room request and
+  are unchanged.
 - Give the shared house device one stable name. Mesh groups, scenes,
   topology selects and room/area/house masters used different suffixes
   (`灯组`, `场景`, `拓扑`, `…总控`) on the same device, so its name changed
   with whichever platform loaded last.
+- Load the config flow again on Home Assistant 2024.1 to 2024.3, which do not
+  have `ConfigFlowResult`.
+- Rename the "enter gateway address manually" option key from `_manual` to
+  `manual`, because hassfest rejects translation keys that start with `_`.
+
+- Start from LAN gateway topology when the cloud is unreachable at setup
+  and `local_gateway_control` is enabled (#8). Token refresh, health check
+  and the first coordinator refresh no longer block startup on a WAN
+  outage; the coordinator runs LAN-only, live updates are skipped and a
+  background probe reloads the entry once the cloud answers again.
+  Authentication failures still raise `ConfigEntryAuthFailed`, and entries
+  without LAN control keep the `ConfigEntryNotReady` retry behaviour.
 
 ### Upgrade notes
 
