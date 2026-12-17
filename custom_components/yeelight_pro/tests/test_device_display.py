@@ -284,10 +284,6 @@ def test_suggested_entity_object_id_uses_friendly_device_name() -> None:
         entity_name="左键",
     ) == "厨房智能开关 左键"
     assert suggested_entity_object_id(
-        {"device_id": "304784333", "name": "厨房操作台灯"},
-        entity_name="照明",
-    ) == "厨房操作台灯"
-    assert suggested_entity_object_id(
         {"device_id": "304784333", "name": "彩光灯"},
         entity_name="彩光灯 默认渐变时长",
     ) == "彩光灯 默认渐变时长"

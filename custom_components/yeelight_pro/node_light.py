@@ -16,10 +16,12 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
+from .entity_english_id import EnglishEntityId, house_english_object_id
 from .entity_errors import raise_service_error
 from .house_metadata import house_device_info
 from .identity import coordinator_identity_scope
 from .light_control_helpers import transition_duration_ms
+from .localization import ENGLISH
 from .light_group import (
     _color_mode_from_params,
     _rgb_color_from_params,
@@ -44,7 +46,9 @@ except ImportError:  # pragma: no cover - 兼容旧版 HA
     from homeassistant.components.light import ATTR_COLOR_TEMP as ATTR_COLOR_TEMP_KELVIN
 
 
-class YeelightProNodeLight(CoordinatorEntity[YeelightProCoordinator], LightEntity):
+class YeelightProNodeLight(
+    EnglishEntityId, CoordinatorEntity[YeelightProCoordinator], LightEntity
+):
     """Yeelight Pro 房间/区域/整屋总控灯光实体。"""
 
     _attr_has_entity_name = True
@@ -76,6 +80,17 @@ class YeelightProNodeLight(CoordinatorEntity[YeelightProCoordinator], LightEntit
             if topology_node_id(row, self._node_kind) == self._node_id:
                 return row
         return None
+
+    def english_object_id(self, domain: str) -> str | None:
+        """Return the English object id this entity registers under the first time."""
+        node = self._node
+        if node is None:
+            return None
+        english = self.coordinator.localizer.in_language(ENGLISH)
+        name = node_light_entity_name(
+            self.coordinator, node, self._node_kind, self._node_id, localizer=english
+        )
+        return house_english_object_id(self.coordinator, name, english=english)
 
     @property
     def name(self) -> str | None:

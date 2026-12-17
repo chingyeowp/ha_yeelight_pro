@@ -19,9 +19,11 @@ from .const import DOMAIN
 from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
 from .dynamic_entities import async_track_dynamic_entities
+from .entity_english_id import EnglishEntityId, house_english_object_id
 from .entity_errors import raise_service_error
 from .house_metadata import house_device_info
 from .identity import entity_unique_id
+from .localization import ENGLISH
 from .scene_helpers import scene_row_id, scene_row_name
 
 _LOGGER = logging.getLogger(__name__)
@@ -56,7 +58,9 @@ def _iter_button_entities(coordinator: YeelightProCoordinator) -> list[ButtonEnt
     return buttons
 
 
-class YeelightProSceneButton(CoordinatorEntity[YeelightProCoordinator], ButtonEntity):
+class YeelightProSceneButton(
+    EnglishEntityId, CoordinatorEntity[YeelightProCoordinator], ButtonEntity
+):
     """Yeelight Pro 场景快速执行按钮."""
 
     _attr_has_entity_name = True
@@ -87,6 +91,15 @@ class YeelightProSceneButton(CoordinatorEntity[YeelightProCoordinator], ButtonEn
             if isinstance(item, dict) and scene_row_id(item) == self._scene_id:
                 return item
         return None
+
+    def english_object_id(self, domain: str) -> str | None:
+        """Return the English object id this entity registers under the first time."""
+        scene = self._scene
+        if scene is None:
+            return None
+        english = self._coordinator.localizer.in_language(ENGLISH)
+        name = scene_row_name(scene, self._scene_id, localizer=english)
+        return house_english_object_id(self._coordinator, name, english=english)
 
     @property
     def name(self) -> str:

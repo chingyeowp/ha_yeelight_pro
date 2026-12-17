@@ -22,6 +22,7 @@ from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
 from .entity_device_id import source_device_id
 from .dynamic_entities import async_track_dynamic_entities
+from .entity_english_id import EnglishEntityId, device_english_object_id
 from .entity_errors import raise_service_error
 from .identity import device_entity_unique_id
 from .light_control_helpers import transition_duration_ms
@@ -113,7 +114,9 @@ def _iter_light_entities(coordinator: YeelightProCoordinator) -> list[LightEntit
     return lights
 
 
-class YeelightProLight(CoordinatorEntity[YeelightProCoordinator], LightEntity):
+class YeelightProLight(
+    EnglishEntityId, CoordinatorEntity[YeelightProCoordinator], LightEntity
+):
     """Yeelight Pro 灯光实体。"""
 
     _attr_supported_features = LightEntityFeature.TRANSITION
@@ -170,6 +173,12 @@ class YeelightProLight(CoordinatorEntity[YeelightProCoordinator], LightEntity):
         if projection is not None and projection.device_info is not None:
             return projection.device_info
         return {}
+
+    def english_object_id(self, domain: str) -> str | None:
+        """Return the English object id this entity registers under the first time."""
+        return device_english_object_id(
+            self.coordinator, self._device_id, domain=domain, unique_id=self.unique_id
+        )
 
     @property
     def name(self) -> str | None:

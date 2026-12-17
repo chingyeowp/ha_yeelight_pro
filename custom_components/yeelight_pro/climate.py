@@ -16,6 +16,7 @@ from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
 from .dynamic_entities import async_track_dynamic_entities
 from .entity_device_id import source_device_id
+from .entity_english_id import EnglishEntityId, device_english_object_id
 from .entity_errors import raise_service_error, translated_error
 from .identity import device_entity_unique_id
 from .projector.climate import HAClimateProjection, project_climates
@@ -69,7 +70,9 @@ def _iter_climate_entities(coordinator: YeelightProCoordinator) -> list["Yeeligh
     return climates
 
 
-class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntity):
+class YeelightProClimate(
+    EnglishEntityId, CoordinatorEntity[YeelightProCoordinator], ClimateEntity
+):
     """Yeelight Pro 空调实体。"""
 
     def __init__(
@@ -107,6 +110,12 @@ class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntit
         return next(
             (item for item in projections if item.component_id == self._component_id),
             None,
+        )
+
+    def english_object_id(self, domain: str) -> str | None:
+        """Return the English object id this entity registers under the first time."""
+        return device_english_object_id(
+            self.coordinator, self._device_id, domain=domain, unique_id=self.unique_id
         )
 
     @property

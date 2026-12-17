@@ -15,9 +15,10 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .core.analytics_coordinator import AnalyticsSnapshot, YeelightProAnalyticsCoordinator
+from .entity_english_id import EnglishEntityId, house_english_object_id
 from .house_metadata import house_device_info
 from .identity import entity_unique_id
-from .localization import Localizer, analytics_key
+from .localization import ENGLISH, Localizer, analytics_key
 
 _VALUE_EXTRACTOR = Callable[[AnalyticsSnapshot], Any]
 _ATTRIBUTES_EXTRACTOR = Callable[[AnalyticsSnapshot], dict[str, Any]]
@@ -114,6 +115,7 @@ ANALYTICS_SENSOR_DESCRIPTIONS: tuple[AnalyticsSensorDescription, ...] = (
 
 
 class YeelightProAnalyticsSensor(
+    EnglishEntityId,
     CoordinatorEntity[YeelightProAnalyticsCoordinator],
     SensorEntity,
 ):
@@ -140,10 +142,16 @@ class YeelightProAnalyticsSensor(
         )
         self._attr_translation_key = f"analytics_{description.key}"
         self._attr_name = localizer.text(analytics_key(description.key))
+        self._english = localizer.in_language(ENGLISH)
         self._attr_icon = description.icon
         self._attr_device_class = description.device_class
         self._attr_native_unit_of_measurement = description.native_unit_of_measurement
         self._attr_state_class = description.state_class
+
+    def english_object_id(self, domain: str) -> str | None:
+        """Return the English object id this entity registers under the first time."""
+        name = self._english.text(analytics_key(self.entity_description.key))
+        return house_english_object_id(self.coordinator, name, english=self._english)
 
     @property
     def device_info(self) -> DeviceInfo:

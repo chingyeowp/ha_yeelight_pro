@@ -30,6 +30,7 @@ from .const import (
 from .core.coordinator import YeelightProCoordinator
 from .dynamic_entities import async_track_dynamic_entities
 from .entity_device_id import source_device_id
+from .entity_english_id import EnglishEntityId, device_english_object_id
 from .identity import (
     IDENTITY_SCOPE_KEY,
     coordinator_identity_scope,
@@ -74,7 +75,9 @@ def _iter_event_entities(coordinator: YeelightProCoordinator) -> list["YeelightP
     return entities
 
 
-class YeelightProEventEntity(CoordinatorEntity[YeelightProCoordinator], EventEntity):
+class YeelightProEventEntity(
+    EnglishEntityId, CoordinatorEntity[YeelightProCoordinator], EventEntity
+):
     """Yeelight Pro event 实体."""
 
     _attr_has_entity_name = True
@@ -121,6 +124,12 @@ class YeelightProEventEntity(CoordinatorEntity[YeelightProCoordinator], EventEnt
         return next(
             (item for item in projections if item.component_id == self._component_id),
             None,
+        )
+
+    def english_object_id(self, domain: str) -> str | None:
+        """Return the English object id this entity registers under the first time."""
+        return device_english_object_id(
+            self.coordinator, self._source_device_id, domain=domain, unique_id=self.unique_id
         )
 
     @property

@@ -17,7 +17,7 @@ from .device_structural_models import (
     is_weak_display_model_label,
 )
 from .firmware_metadata import firmware_version
-from ..device_display import device_model_name, render_model
+from ..device_display import device_model_name, unnamed_device_name
 from ..localization import Localizer
 
 _DEVICE_NAME_KEYS = ("name", "deviceName", "device_name", "n")
@@ -171,13 +171,8 @@ def _device_name(
     localizer: Localizer,
 ) -> str:
     """Return the Yeelight device name, or the rendered model when it has none."""
-    name = _first_text(payload, _DEVICE_NAME_KEYS)
-    if name is not None:
-        return name
-    if not model and _first_text(payload, ("category", "type")) is not None:
-        model = device_model_name(payload)
-    return render_model(model, payload, localizer=localizer) or localizer.text(
-        "placeholder_device"
+    return _first_text(payload, _DEVICE_NAME_KEYS) or unnamed_device_name(
+        payload, model, localizer=localizer
     )
 
 

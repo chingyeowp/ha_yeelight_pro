@@ -20,10 +20,11 @@ from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
 from .device_select import EMPTY_OPTION, iter_device_select_entities
 from .dynamic_entities import async_track_dynamic_entities
+from .entity_english_id import EnglishEntityId, house_english_object_id
 from .entity_errors import raise_service_error, translated_error
 from .house_metadata import house_device_info
 from .identity import entity_unique_id
-from .localization import Localizer
+from .localization import ENGLISH, Localizer
 from .scene_helpers import scene_row_id, scene_row_name
 
 _LOGGER = logging.getLogger(__name__)
@@ -100,7 +101,19 @@ def _extract_scene_options(
     return options, name_to_id
 
 
-class YeelightProRoomSelect(CoordinatorEntity[YeelightProCoordinator], SelectEntity):
+class _HouseSelect(EnglishEntityId, CoordinatorEntity[YeelightProCoordinator], SelectEntity):
+    """House-level selector named by its translation key."""
+
+    def english_object_id(self, domain: str) -> str | None:
+        """Return the English object id this entity registers under the first time."""
+        english = self.coordinator.localizer.in_language(ENGLISH)
+        name = english.get(f"entity.{domain}.{self.translation_key}.name")
+        if name is None:
+            return None
+        return house_english_object_id(self.coordinator, name, english=english)
+
+
+class YeelightProRoomSelect(_HouseSelect):
     """Yeelight Pro 房间选择器."""
 
     _attr_has_entity_name = True
@@ -154,7 +167,7 @@ class YeelightProRoomSelect(CoordinatorEntity[YeelightProCoordinator], SelectEnt
         _LOGGER.debug("已选择房间: %s (ID: %s)", option, name_to_id[option])
 
 
-class YeelightProGroupSelect(CoordinatorEntity[YeelightProCoordinator], SelectEntity):
+class YeelightProGroupSelect(_HouseSelect):
     """Yeelight Pro 灯组选择器."""
 
     _attr_has_entity_name = True
@@ -208,7 +221,7 @@ class YeelightProGroupSelect(CoordinatorEntity[YeelightProCoordinator], SelectEn
         _LOGGER.debug("已选择灯组: %s (ID: %s)", option, name_to_id[option])
 
 
-class YeelightProSceneSelect(CoordinatorEntity[YeelightProCoordinator], SelectEntity):
+class YeelightProSceneSelect(_HouseSelect):
     """Yeelight Pro 场景选择器."""
 
     _attr_has_entity_name = True

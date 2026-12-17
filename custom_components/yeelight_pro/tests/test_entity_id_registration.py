@@ -9,7 +9,6 @@ import pytest
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from homeassistant.util import slugify
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     MockEntityPlatform,
@@ -83,7 +82,7 @@ async def test_switch_channel_entity_id_is_device_then_channel(
     hass: HomeAssistant,
     mock_coordinator,
 ) -> None:
-    """多键开关通道 entity_id 是 设备名 + 通道名, 设备名不重复."""
+    """多键开关通道 entity_id 是 设备名 + 英文通道名, 设备名不重复."""
     payload = _named_device(
         projection_payload(
             device_id="304784336",
@@ -101,7 +100,7 @@ async def test_switch_channel_entity_id_is_device_then_channel(
 
     entity_id = await _registered_entity_id(hass, "switch", switch)
 
-    assert entity_id == f"switch.{slugify(f'Kitchen Switch {switch.name}')}"
+    assert entity_id == "switch.kitchen_switch_left_button"
 
 
 async def test_mesh_group_entity_id_is_house_then_group(

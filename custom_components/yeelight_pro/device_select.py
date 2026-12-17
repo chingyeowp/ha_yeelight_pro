@@ -11,6 +11,7 @@ from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
 from .entity_device_id import source_device_id
 from .entity_category import device_entity_enabled_by_default, ha_entity_category
+from .entity_english_id import EnglishEntityId, device_english_object_id
 from .entity_errors import raise_service_error, translated_error
 from .identity import device_entity_unique_id
 from .projector.property_controls import (
@@ -42,7 +43,9 @@ def iter_device_select_entities(
     return entities
 
 
-class YeelightProDeviceSelect(CoordinatorEntity[YeelightProCoordinator], SelectEntity):
+class YeelightProDeviceSelect(
+    EnglishEntityId, CoordinatorEntity[YeelightProCoordinator], SelectEntity
+):
     """设备级可写枚举属性选择器."""
 
     _attr_has_entity_name = True
@@ -81,6 +84,12 @@ class YeelightProDeviceSelect(CoordinatorEntity[YeelightProCoordinator], SelectE
                 if item.component_id == self._component_id
             ),
             None,
+        )
+
+    def english_object_id(self, domain: str) -> str | None:
+        """Return the English object id this entity registers under the first time."""
+        return device_english_object_id(
+            self.coordinator, self._device_id, domain=domain, unique_id=self.unique_id
         )
 
     @property
