@@ -5,7 +5,6 @@ from typing import Any
 from homeassistant.components.cover import CoverEntity, CoverEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -15,12 +14,11 @@ from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
 from .dynamic_entities import async_track_dynamic_entities
 from .entity_device_id import source_device_id
-from .entity_errors import raise_service_error
+from .entity_errors import raise_service_error, translated_error
 from .identity import device_entity_unique_id
 from .projector.cover import HACoverProjection, project_covers
 
 _LOGGER = logging.getLogger(__name__)
-ERROR_COVER_PROJECTION_UNAVAILABLE = "无法解析窗帘投影"
 _COVER_BASE_FEATURES = (
     CoverEntityFeature.OPEN
     | CoverEntityFeature.CLOSE
@@ -238,7 +236,7 @@ class YeelightProCover(CoordinatorEntity[YeelightProCoordinator], CoverEntity):
                 self._component_id,
                 "projection_unavailable",
             )
-            raise HomeAssistantError(ERROR_COVER_PROJECTION_UNAVAILABLE)
+            raise translated_error("cover_projection_unavailable")
 
         try:
             await self.coordinator.async_action_device(
@@ -260,7 +258,7 @@ class YeelightProCover(CoordinatorEntity[YeelightProCoordinator], CoverEntity):
                 action,
                 "projection_unavailable",
             )
-            raise HomeAssistantError(ERROR_COVER_PROJECTION_UNAVAILABLE)
+            raise translated_error("cover_projection_unavailable")
 
         target = max(0, min(100, int(position)))
         key = projection.target_position_key
@@ -290,7 +288,7 @@ class YeelightProCover(CoordinatorEntity[YeelightProCoordinator], CoverEntity):
                 action,
                 "projection_unavailable",
             )
-            raise HomeAssistantError(ERROR_COVER_PROJECTION_UNAVAILABLE)
+            raise translated_error("cover_projection_unavailable")
 
         target_percent = max(0, min(100, int(tilt)))
         target_angle = round(target_percent * 180 / 100)

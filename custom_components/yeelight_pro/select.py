@@ -11,7 +11,6 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -21,7 +20,7 @@ from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
 from .device_select import iter_device_select_entities
 from .dynamic_entities import async_track_dynamic_entities
-from .entity_errors import raise_service_error
+from .entity_errors import raise_service_error, translated_error
 from .house_metadata import house_device_info
 from .identity import entity_unique_id
 from .localization import Localizer
@@ -36,9 +35,6 @@ ICON_SCENE = "mdi:palette"
 
 # 空选项占位
 EMPTY_OPTION = "无可用选项"
-ERROR_UNKNOWN_ROOM_OPTION = "未知房间选项"
-ERROR_UNKNOWN_GROUP_OPTION = "未知灯组选项"
-ERROR_UNKNOWN_SCENE_OPTION = "未知场景选项"
 
 
 async def async_setup_entry(
@@ -155,7 +151,7 @@ class YeelightProRoomSelect(CoordinatorEntity[YeelightProCoordinator], SelectEnt
             return
         _, name_to_id = _extract_options(self.coordinator.rooms)
         if option not in name_to_id:
-            raise HomeAssistantError(ERROR_UNKNOWN_ROOM_OPTION)
+            raise translated_error("select_unknown_room_option")
         self._selected = option
         self.async_write_ha_state()
         _LOGGER.debug("已选择房间: %s (ID: %s)", option, name_to_id[option])
@@ -209,7 +205,7 @@ class YeelightProGroupSelect(CoordinatorEntity[YeelightProCoordinator], SelectEn
             return
         _, name_to_id = _extract_options(self.coordinator.groups)
         if option not in name_to_id:
-            raise HomeAssistantError(ERROR_UNKNOWN_GROUP_OPTION)
+            raise translated_error("select_unknown_group_option")
         self._selected = option
         self.async_write_ha_state()
         _LOGGER.debug("已选择灯组: %s (ID: %s)", option, name_to_id[option])
@@ -265,7 +261,7 @@ class YeelightProSceneSelect(CoordinatorEntity[YeelightProCoordinator], SelectEn
         )
         scene_id = name_to_id.get(option)
         if scene_id is None:
-            raise HomeAssistantError(ERROR_UNKNOWN_SCENE_OPTION)
+            raise translated_error("select_unknown_scene_option")
 
         try:
             await self.coordinator.async_execute_scene(scene_id)

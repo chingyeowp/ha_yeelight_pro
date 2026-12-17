@@ -203,6 +203,22 @@
       "options": {
         "manual": "Enter gateway address manually"
       }
+    },
+    "device_filter_category": {
+      "options": {
+        "light": "Light",
+        "switch": "Switch",
+        "curtain": "Curtain",
+        "climate": "Air conditioner",
+        "sensor": "Sensor",
+        "cover": "Curtain motor",
+        "fan": "Fan",
+        "binary_sensor": "Binary sensor",
+        "event": "Event",
+        "number": "Number",
+        "select": "Selector",
+        "button": "Button"
+      }
     }
   },
   "entity": {
@@ -385,6 +401,59 @@
     "device_topology_changed": {
       "title": "Yeelight Pro device list changed",
       "description": "Yeelight Pro detected a device or topology change and automatically synchronized the Home Assistant device and entity registries.\n\nChange summary: added {added}, removed {removed}, metadata changed {metadata_changed}.\n\nCurrent aggregate counts: devices {devices}, gateways {gateways}, areas {areas}, rooms {rooms}, groups {groups}, houses {houses}, scenes {scenes}.\n\nIf devices or entities do not look right, open the integration page to review the entity list and reload the integration if needed."
+    }
+  },
+  "exceptions": {
+    "service_failed": {
+      "message": "Yeelight Pro service failed: {action}: {summary}"
+    },
+    "climate_projection_unavailable": {
+      "message": "Unable to resolve the climate projection"
+    },
+    "climate_target_unavailable": {
+      "message": "The device does not declare a writable target temperature"
+    },
+    "climate_power_unavailable": {
+      "message": "The device does not declare a writable climate power switch"
+    },
+    "climate_mode_unavailable": {
+      "message": "The device does not declare a writable AC mode"
+    },
+    "climate_fan_mode_unavailable": {
+      "message": "The device does not declare a writable AC fan speed"
+    },
+    "cover_projection_unavailable": {
+      "message": "Unable to resolve the curtain projection"
+    },
+    "fan_projection_unavailable": {
+      "message": "Unable to resolve the fresh air projection"
+    },
+    "fan_speed_projection_unavailable": {
+      "message": "Unable to resolve the fresh air speed projection"
+    },
+    "fan_mode_projection_unavailable": {
+      "message": "Unable to resolve the fresh air mode projection"
+    },
+    "fan_direction_projection_unavailable": {
+      "message": "Unable to resolve the fresh air direction projection"
+    },
+    "switch_projection_unavailable": {
+      "message": "Unable to resolve the switch projection"
+    },
+    "select_projection_unavailable": {
+      "message": "Unable to resolve the select projection"
+    },
+    "select_unknown_room_option": {
+      "message": "Unknown room option"
+    },
+    "select_unknown_group_option": {
+      "message": "Unknown light group option"
+    },
+    "select_unknown_scene_option": {
+      "message": "Unknown scene option"
+    },
+    "select_unknown_device_option": {
+      "message": "Unknown device option"
     }
   },
   "common": {

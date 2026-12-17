@@ -203,6 +203,22 @@
       "options": {
         "manual": "手动输入网关地址"
       }
+    },
+    "device_filter_category": {
+      "options": {
+        "light": "灯具",
+        "switch": "开关",
+        "curtain": "窗帘",
+        "climate": "空调",
+        "sensor": "传感器",
+        "cover": "窗帘电机",
+        "fan": "风扇",
+        "binary_sensor": "二进制传感器",
+        "event": "事件",
+        "number": "数值",
+        "select": "选择器",
+        "button": "按钮"
+      }
     }
   },
   "entity": {
@@ -385,6 +401,59 @@
     "device_topology_changed": {
       "title": "Yeelight Pro 设备清单已更新",
       "description": "Yeelight Pro 检测到设备或拓扑信息发生变化，并已自动同步 Home Assistant 设备和实体注册表。\n\n本次变化摘要：新增 {added}，移除 {removed}，元数据变化 {metadata_changed}。\n\n当前聚合数量：设备 {devices}，网关 {gateways}，区域 {areas}，房间 {rooms}，灯组 {groups}，整屋 {houses}，场景 {scenes}。\n\n如果设备或实体显示不符合预期，请进入该集成页面检查实体列表，必要时重新加载集成。"
+    }
+  },
+  "exceptions": {
+    "service_failed": {
+      "message": "Yeelight Pro 服务调用失败：{action}：{summary}"
+    },
+    "climate_projection_unavailable": {
+      "message": "无法解析温控投影"
+    },
+    "climate_target_unavailable": {
+      "message": "设备未声明可写目标温度"
+    },
+    "climate_power_unavailable": {
+      "message": "设备未声明可写温控开关"
+    },
+    "climate_mode_unavailable": {
+      "message": "设备未声明可写空调模式"
+    },
+    "climate_fan_mode_unavailable": {
+      "message": "设备未声明可写空调风速"
+    },
+    "cover_projection_unavailable": {
+      "message": "无法解析窗帘投影"
+    },
+    "fan_projection_unavailable": {
+      "message": "无法解析新风投影"
+    },
+    "fan_speed_projection_unavailable": {
+      "message": "无法解析新风风量投影"
+    },
+    "fan_mode_projection_unavailable": {
+      "message": "无法解析新风模式投影"
+    },
+    "fan_direction_projection_unavailable": {
+      "message": "无法解析新风方向投影"
+    },
+    "switch_projection_unavailable": {
+      "message": "无法解析 switch 投影"
+    },
+    "select_projection_unavailable": {
+      "message": "无法解析 select 投影"
+    },
+    "select_unknown_room_option": {
+      "message": "未知房间选项"
+    },
+    "select_unknown_group_option": {
+      "message": "未知灯组选项"
+    },
+    "select_unknown_scene_option": {
+      "message": "未知场景选项"
+    },
+    "select_unknown_device_option": {
+      "message": "未知设备选项"
     }
   },
   "common": {

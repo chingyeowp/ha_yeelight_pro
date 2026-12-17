@@ -8,7 +8,6 @@ from homeassistant.components.climate import ClimateEntity, HVACMode
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -17,7 +16,7 @@ from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
 from .dynamic_entities import async_track_dynamic_entities
 from .entity_device_id import source_device_id
-from .entity_errors import raise_service_error
+from .entity_errors import raise_service_error, translated_error
 from .identity import device_entity_unique_id
 from .projector.climate import HAClimateProjection, project_climates
 from .projector.climate_helpers import (
@@ -26,11 +25,6 @@ from .projector.climate_helpers import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-ERROR_CLIMATE_PROJECTION_UNAVAILABLE = "无法解析温控投影"
-ERROR_CLIMATE_TARGET_UNAVAILABLE = "设备未声明可写目标温度"
-ERROR_CLIMATE_POWER_UNAVAILABLE = "设备未声明可写温控开关"
-ERROR_CLIMATE_MODE_UNAVAILABLE = "设备未声明可写空调模式"
-ERROR_CLIMATE_FAN_MODE_UNAVAILABLE = "设备未声明可写空调风速"
 
 
 async def async_setup_entry(
@@ -229,7 +223,7 @@ class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntit
                 "climate.set_temperature",
                 "projection_unavailable",
             )
-            raise HomeAssistantError(ERROR_CLIMATE_PROJECTION_UNAVAILABLE)
+            raise translated_error("climate_projection_unavailable")
         if projection.target_temperature_key is None:
             _LOGGER.debug(
                 "Skipping climate control: device_id=%s component_id=%s action=%s "
@@ -239,7 +233,7 @@ class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntit
                 "climate.set_temperature",
                 "target_temperature_key_unavailable",
             )
-            raise HomeAssistantError(ERROR_CLIMATE_TARGET_UNAVAILABLE)
+            raise translated_error("climate_target_unavailable")
         _LOGGER.debug(
             "Climate control request: device_id=%s component_id=%s action=%s "
             "control_key=%s target_temperature=%s",
@@ -269,7 +263,7 @@ class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntit
                 "climate.set_hvac_mode",
                 "projection_unavailable",
             )
-            raise HomeAssistantError(ERROR_CLIMATE_PROJECTION_UNAVAILABLE)
+            raise translated_error("climate_projection_unavailable")
         if projection.power_key is None:
             _LOGGER.debug(
                 "Skipping climate control: device_id=%s component_id=%s action=%s "
@@ -279,7 +273,7 @@ class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntit
                 "climate.set_hvac_mode",
                 "power_key_unavailable",
             )
-            raise HomeAssistantError(ERROR_CLIMATE_POWER_UNAVAILABLE)
+            raise translated_error("climate_power_unavailable")
         raw_mode = climate_raw_mode_for_hvac(hvac_mode)
         if raw_mode is not None and projection.mode_key is None:
             _LOGGER.debug(
@@ -291,7 +285,7 @@ class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntit
                 "mode_key_unavailable",
                 hvac_mode,
             )
-            raise HomeAssistantError(ERROR_CLIMATE_MODE_UNAVAILABLE)
+            raise translated_error("climate_mode_unavailable")
         control_payload = self._hvac_control_payload(projection, hvac_mode, raw_mode)
         _LOGGER.debug(
             "Climate control request: device_id=%s component_id=%s action=%s "
@@ -322,7 +316,7 @@ class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntit
                 "climate.set_fan_mode",
                 "projection_unavailable",
             )
-            raise HomeAssistantError(ERROR_CLIMATE_PROJECTION_UNAVAILABLE)
+            raise translated_error("climate_projection_unavailable")
         if projection.fan_mode_key is None:
             _LOGGER.debug(
                 "Skipping climate control: device_id=%s component_id=%s action=%s "
@@ -332,7 +326,7 @@ class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntit
                 "climate.set_fan_mode",
                 "fan_mode_key_unavailable",
             )
-            raise HomeAssistantError(ERROR_CLIMATE_FAN_MODE_UNAVAILABLE)
+            raise translated_error("climate_fan_mode_unavailable")
         raw_fan = climate_raw_fan_for_mode(fan_mode, projection.fan_mode_values)
         if raw_fan is None:
             _LOGGER.debug(
@@ -344,7 +338,7 @@ class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntit
                 "unsupported_fan_mode",
                 fan_mode,
             )
-            raise HomeAssistantError(ERROR_CLIMATE_FAN_MODE_UNAVAILABLE)
+            raise translated_error("climate_fan_mode_unavailable")
         _LOGGER.debug(
             "Climate control request: device_id=%s component_id=%s action=%s "
             "control_key=%s fan_mode=%s",
@@ -370,7 +364,7 @@ class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntit
     ) -> dict[str, Any]:
         """Build the documented Yeelight AC control payload."""
         if projection.power_key is None:
-            raise HomeAssistantError(ERROR_CLIMATE_POWER_UNAVAILABLE)
+            raise translated_error("climate_power_unavailable")
         if hvac_mode == HVACMode.OFF:
             return {projection.power_key: False}
         payload: dict[str, Any] = {projection.power_key: True}

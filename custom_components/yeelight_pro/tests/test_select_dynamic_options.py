@@ -9,9 +9,6 @@ from homeassistant.exceptions import HomeAssistantError
 from custom_components.yeelight_pro.identity import entry_identity_scope, scoped_house_identifier
 from custom_components.yeelight_pro.select import (
     EMPTY_OPTION,
-    ERROR_UNKNOWN_GROUP_OPTION,
-    ERROR_UNKNOWN_ROOM_OPTION,
-    ERROR_UNKNOWN_SCENE_OPTION,
     YeelightProGroupSelect,
     YeelightProRoomSelect,
     YeelightProSceneSelect,
@@ -28,13 +25,11 @@ def _disable_state_write(entity) -> None:
 
 def _assert_input_not_echoed(error: HomeAssistantError, *, expected: str) -> None:
     """断言错误和 traceback 不回显用户输入的选项值."""
-    message = str(error)
-    formatted = "".join(
-        traceback.format_exception(type(error), error, error.__traceback__)
-    )
+    formatted = "".join(traceback.format_tb(error.__traceback__))
 
-    assert expected in message
-    assert SENSITIVE_OPTION not in message
+    assert error.translation_domain == "yeelight_pro"
+    assert error.translation_key == expected
+    assert not error.translation_placeholders
     assert SENSITIVE_OPTION not in formatted
 
 
@@ -86,7 +81,7 @@ async def test_room_select_rejects_unknown_option(mock_coordinator) -> None:
     with pytest.raises(HomeAssistantError) as exc_info:
         await select.async_select_option(SENSITIVE_OPTION)
 
-    _assert_input_not_echoed(exc_info.value, expected=ERROR_UNKNOWN_ROOM_OPTION)
+    _assert_input_not_echoed(exc_info.value, expected="select_unknown_room_option")
     assert select.current_option == "客厅"
 
 
@@ -132,7 +127,7 @@ async def test_group_select_rejects_unknown_option(mock_coordinator) -> None:
     with pytest.raises(HomeAssistantError) as exc_info:
         await select.async_select_option(SENSITIVE_OPTION)
 
-    _assert_input_not_echoed(exc_info.value, expected=ERROR_UNKNOWN_GROUP_OPTION)
+    _assert_input_not_echoed(exc_info.value, expected="select_unknown_group_option")
     assert select.current_option == "一楼灯组"
 
 
@@ -182,5 +177,5 @@ async def test_scene_select_rejects_unknown_option_without_echoing_input(
     with pytest.raises(HomeAssistantError) as exc_info:
         await select.async_select_option(SENSITIVE_OPTION)
 
-    _assert_input_not_echoed(exc_info.value, expected=ERROR_UNKNOWN_SCENE_OPTION)
+    _assert_input_not_echoed(exc_info.value, expected="select_unknown_scene_option")
     mock_coordinator.async_execute_scene.assert_not_awaited()

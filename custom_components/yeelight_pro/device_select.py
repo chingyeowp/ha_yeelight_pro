@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from homeassistant.components.select import SelectEntity
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -12,7 +11,7 @@ from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
 from .entity_device_id import source_device_id
 from .entity_category import device_entity_enabled_by_default, ha_entity_category
-from .entity_errors import raise_service_error
+from .entity_errors import raise_service_error, translated_error
 from .identity import device_entity_unique_id
 from .projector.property_controls import (
     HASelectControlProjection,
@@ -20,8 +19,6 @@ from .projector.property_controls import (
 )
 
 EMPTY_OPTION = "无可用选项"
-ERROR_UNKNOWN_DEVICE_OPTION = "未知设备选项"
-ERROR_SELECT_PROJECTION_UNAVAILABLE = "无法解析 select 投影"
 
 
 def iter_device_select_entities(
@@ -143,11 +140,11 @@ class YeelightProDeviceSelect(CoordinatorEntity[YeelightProCoordinator], SelectE
             return
         projection = self._projection
         if projection is None:
-            raise HomeAssistantError(ERROR_SELECT_PROJECTION_UNAVAILABLE)
+            raise translated_error("select_projection_unavailable")
 
         option_map = {item.label: item.value for item in projection.options}
         if option not in option_map:
-            raise HomeAssistantError(ERROR_UNKNOWN_DEVICE_OPTION)
+            raise translated_error("select_unknown_device_option")
         try:
             await self.coordinator.async_control_device(
                 self._device_id,

@@ -295,7 +295,7 @@ def lan_discovered_schema(
     options.append(
         selector.SelectOptionDict(
             value="manual",
-            label="Enter gateway address manually",
+            label="manual",
         )
     )
     return vol.Schema({
