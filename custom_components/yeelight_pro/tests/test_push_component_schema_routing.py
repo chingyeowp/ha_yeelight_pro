@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from custom_components.yeelight_pro.core.coordinator import YeelightProCoordinator
 from custom_components.yeelight_pro.core.device_payload import DevicePayloadBuilder
 from custom_components.yeelight_pro.switch import YeelightProSwitch
+from .localization_helpers import CHINESE_LOCALIZER
 
 @pytest.mark.asyncio
 async def test_coordinator_applies_schema_backed_multi_switch_push_to_entity(
@@ -22,6 +23,7 @@ async def test_coordinator_applies_schema_backed_multi_switch_push_to_entity(
         hass=hass,
         client=MagicMock(),
         house_id=12345,
+        localizer=CHINESE_LOCALIZER,
     )
     coordinator.devices = {
         50018395: {
@@ -111,6 +113,7 @@ async def test_schema_backed_switch_push_notifies_entity_callback_context_only(
         hass=hass,
         client=MagicMock(),
         house_id=12345,
+        localizer=CHINESE_LOCALIZER,
     )
     coordinator.devices = {
         50018395: {
@@ -196,6 +199,7 @@ async def test_coordinator_applies_schema_backed_wireless_switch_sp_push_to_enti
         hass=hass,
         client=MagicMock(),
         house_id=12345,
+        localizer=CHINESE_LOCALIZER,
     )
     coordinator.devices = {
         50018395: {
@@ -276,6 +280,7 @@ async def test_coordinator_routes_component_index_push_update_to_matching_compon
         hass=hass,
         client=MagicMock(),
         house_id=12345,
+        localizer=CHINESE_LOCALIZER,
     )
     coordinator.devices = {
         228219: {

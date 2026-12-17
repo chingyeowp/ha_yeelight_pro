@@ -295,5 +295,8 @@
       "title": "Yeelight Pro 设备清单已更新",
       "description": "Yeelight Pro 检测到设备或拓扑信息发生变化，并已自动同步 Home Assistant 设备和实体注册表。\n\n本次变化摘要：新增 {added}，移除 {removed}，元数据变化 {metadata_changed}。\n\n当前聚合数量：设备 {devices}，网关 {gateways}，区域 {areas}，房间 {rooms}，灯组 {groups}，整屋 {houses}，场景 {scenes}。\n\n如果设备或实体显示不符合预期，请进入该集成页面检查实体列表，必要时重新加载集成。"
     }
+  },
+  "common": {
+    "channel_button": "按键 {index}"
   }
 }

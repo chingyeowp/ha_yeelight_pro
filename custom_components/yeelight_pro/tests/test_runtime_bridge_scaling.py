@@ -15,6 +15,7 @@ from custom_components.yeelight_pro.core.runtime_bridge import (
     runtime_event_dedupe_key,
 )
 from custom_components.yeelight_pro.projector.sensor import project_sensors
+from .localization_helpers import CHINESE_LOCALIZER
 
 @pytest.mark.asyncio
 async def test_lan_runtime_update_rebuilds_scaled_canonical_state(
@@ -25,6 +26,7 @@ async def test_lan_runtime_update_rebuilds_scaled_canonical_state(
         hass=hass,
         client=MagicMock(),
         house_id=12345,
+        localizer=CHINESE_LOCALIZER,
     )
     coordinator.devices = {
         228218: {
@@ -81,6 +83,7 @@ async def test_lan_runtime_update_scales_temperature_humidity_raw_value(
         hass=hass,
         client=MagicMock(),
         house_id=12345,
+        localizer=CHINESE_LOCALIZER,
     )
     coordinator.devices = {
         228219: {

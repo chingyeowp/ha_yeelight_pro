@@ -12,6 +12,7 @@ from custom_components.yeelight_pro.core.coordinator import YeelightProCoordinat
 from custom_components.yeelight_pro.core.device_payload import DevicePayloadBuilder
 from custom_components.yeelight_pro.light import YeelightProLight
 from custom_components.yeelight_pro.projector.switch import project_switches
+from .localization_helpers import CHINESE_LOCALIZER
 
 
 @pytest.mark.asyncio
@@ -23,6 +24,7 @@ async def test_coordinator_applies_push_property_updates(
         hass=hass,
         client=MagicMock(),
         house_id=12345,
+        localizer=CHINESE_LOCALIZER,
     )
     coordinator.devices = {
         228215: {
@@ -80,6 +82,7 @@ async def test_coordinator_applies_push_property_updates_to_canonical_state(
         hass=hass,
         client=MagicMock(),
         house_id=12345,
+        localizer=CHINESE_LOCALIZER,
     )
     device = {
         "id": 228216,
@@ -134,6 +137,7 @@ async def test_coordinator_routes_indexed_push_updates_to_matching_component(
         hass=hass,
         client=MagicMock(),
         house_id=12345,
+        localizer=CHINESE_LOCALIZER,
     )
     coordinator.devices = {
         228217: {
