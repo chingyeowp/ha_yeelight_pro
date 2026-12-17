@@ -14,7 +14,9 @@ from __future__ import annotations
 from abc import abstractmethod
 import asyncio
 from collections.abc import Mapping
-from typing import Any
+from dataclasses import dataclass
+from functools import cached_property
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
@@ -24,11 +26,15 @@ from homeassistant.util import slugify
 
 from .const import DEFAULT_HIDE_UNKNOWN_ENTITIES, DOMAIN
 from .device_display import entity_id_device_label
-from .entity_candidates import iter_device_entity_candidates
+from .entity_candidates import EntityKey, iter_device_entity_candidates
 from .house_metadata import house_device_fields
-from .localization import ENGLISH, Localizer
+from .localization import Localizer
+
+if TYPE_CHECKING:
+    from .core.coordinator import YeelightProCoordinator
 
 ENGLISH_ENTITY_ID_OPTION = "english_entity_id"
+_ENGLISH_NAMES_BY_DEVICE = "_yeelight_pro_english_names_by_device"
 
 
 def has_english_entity_id(registry_entry: Any) -> bool:
@@ -47,20 +53,73 @@ def device_english_object_id(
 ) -> str | None:
     """Return a device entity's English object id, or None when it has no projection."""
     payload = coordinator.get_device(device_id)
-    if not isinstance(payload, Mapping):
+    if unique_id is None or not isinstance(payload, Mapping):
         return None
+    names = _device_english_names(coordinator, device_id, payload)
+    key = (domain, unique_id)
+    if key not in names.entity_names:
+        return None
+    return _object_id(names.device_label, names.entity_names[key])
+
+
+@dataclass
+class _DeviceEnglishNames:
+    """One device's English entity names, projected once per payload state."""
+
+    payload: Mapping[str, Any]
+    fingerprint: tuple[Any, ...]
+    localizer: Localizer
+    entity_names: dict[EntityKey, str | None]
+
+    @cached_property
+    def device_label(self) -> str:
+        """Return the device part of the device's English entity IDs."""
+        return entity_id_device_label(self.payload, localizer=self.localizer)
+
+
+def _device_english_names(
+    coordinator: Any,
+    device_id: int | str,
+    payload: Mapping[str, Any],
+) -> _DeviceEnglishNames:
+    """Return the device's English names, projecting again once its payload changed.
+
+    Runtime pushes update ``params`` and ``online`` in place and may replace
+    top-level values, so the payload's identity alone does not prove it is
+    unchanged.
+    """
     localizer: Localizer = coordinator.localizer
-    candidates = iter_device_entity_candidates(
-        payload,
-        localizer=localizer.in_language(ENGLISH),
-        hide_unknown_entities=bool(
-            getattr(coordinator, "hide_unknown_entities", DEFAULT_HIDE_UNKNOWN_ENTITIES)
-        ),
+    hide_unknown_entities = bool(
+        getattr(coordinator, "hide_unknown_entities", DEFAULT_HIDE_UNKNOWN_ENTITIES)
     )
-    candidate = next((item for item in candidates if item.key == (domain, unique_id)), None)
-    if candidate is None:
-        return None
-    return _object_id(entity_id_device_label(payload, localizer=localizer), candidate.name)
+    fingerprint = (
+        dict(payload),
+        repr((payload.get("params"), payload.get("online"))),
+        hide_unknown_entities,
+    )
+    cache = getattr(coordinator, _ENGLISH_NAMES_BY_DEVICE, None)
+    if not isinstance(cache, dict):
+        cache = {}
+        setattr(coordinator, _ENGLISH_NAMES_BY_DEVICE, cache)
+    cached = cache.get(device_id)
+    if (
+        isinstance(cached, _DeviceEnglishNames)
+        and cached.payload is payload
+        and cached.localizer is localizer
+        and cached.fingerprint == fingerprint
+    ):
+        return cached
+    entity_names: dict[EntityKey, str | None] = {}
+    for candidate in iter_device_entity_candidates(
+        payload,
+        localizer=localizer.english,
+        hide_unknown_entities=hide_unknown_entities,
+    ):
+        entity_names.setdefault(candidate.key, candidate.name)
+    cache[device_id] = names = _DeviceEnglishNames(
+        payload, fingerprint, localizer, entity_names
+    )
+    return names
 
 
 def house_english_object_id(
@@ -112,7 +171,29 @@ class EnglishEntityId(Entity):
         return {**(options or {}), DOMAIN: {ENGLISH_ENTITY_ID_OPTION: True}}
 
 
+class DeviceEnglishEntityId(EnglishEntityId):
+    """English entity ID for an entity projected from one Yeelight device."""
+
+    coordinator: YeelightProCoordinator
+    _device_id: int | str
+
+    @property
+    def _english_device_id(self) -> int | str:
+        """Return the id of the device whose projection names this entity."""
+        return self._device_id
+
+    def english_object_id(self, domain: str) -> str | None:
+        """Return the English object id this entity registers under the first time."""
+        return device_english_object_id(
+            self.coordinator,
+            self._english_device_id,
+            domain=domain,
+            unique_id=self.unique_id,
+        )
+
+
 __all__ = [
+    "DeviceEnglishEntityId",
     "ENGLISH_ENTITY_ID_OPTION",
     "EnglishEntityId",
     "device_english_object_id",

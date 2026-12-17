@@ -24,7 +24,7 @@ from .entity_english_id import EnglishEntityId, house_english_object_id
 from .entity_errors import raise_service_error, translated_error
 from .house_metadata import house_device_info
 from .identity import entity_unique_id
-from .localization import ENGLISH, Localizer
+from .localization import Localizer, entity_name_key
 from .scene_helpers import scene_row_id, scene_row_name
 
 _LOGGER = logging.getLogger(__name__)
@@ -106,8 +106,8 @@ class _HouseSelect(EnglishEntityId, CoordinatorEntity[YeelightProCoordinator], S
 
     def english_object_id(self, domain: str) -> str | None:
         """Return the English object id this entity registers under the first time."""
-        english = self.coordinator.localizer.in_language(ENGLISH)
-        name = english.get(f"entity.{domain}.{self.translation_key}.name")
+        english = self.coordinator.localizer.english
+        name = english.get(entity_name_key(domain, self.translation_key))
         if name is None:
             return None
         return house_english_object_id(self.coordinator, name, english=english)

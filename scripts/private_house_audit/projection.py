@@ -74,7 +74,6 @@ def _init_component_prop_map() -> dict[str, frozenset[str]]:
         component_id = str(spec["component_id"])
         grouped[component_id].add(str(prop_id))
         grouped[f"_{component_id}"].add(str(prop_id))
-    # Older installs projected the internal temperature as "temperature".
     grouped["temperature"].add("temp")
     grouped["online_status"].add("o")
     grouped["tilt_route_calibrated"].add("trs")

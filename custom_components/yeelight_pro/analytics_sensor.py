@@ -18,7 +18,7 @@ from .core.analytics_coordinator import AnalyticsSnapshot, YeelightProAnalyticsC
 from .entity_english_id import EnglishEntityId, house_english_object_id
 from .house_metadata import house_device_info
 from .identity import entity_unique_id
-from .localization import ENGLISH, Localizer, analytics_key
+from .localization import Localizer, analytics_key
 
 _VALUE_EXTRACTOR = Callable[[AnalyticsSnapshot], Any]
 _ATTRIBUTES_EXTRACTOR = Callable[[AnalyticsSnapshot], dict[str, Any]]
@@ -142,7 +142,7 @@ class YeelightProAnalyticsSensor(
         )
         self._attr_translation_key = f"analytics_{description.key}"
         self._attr_name = localizer.text(analytics_key(description.key))
-        self._english = localizer.in_language(ENGLISH)
+        self._english = localizer.english
         self._attr_icon = description.icon
         self._attr_device_class = description.device_class
         self._attr_native_unit_of_measurement = description.native_unit_of_measurement

@@ -17,7 +17,7 @@ from .core.exceptions import YeelightProError
 from .dynamic_entities import async_track_dynamic_entities
 from .entity_device_id import source_device_id
 from .entity_category import ha_entity_category
-from .entity_english_id import EnglishEntityId, device_english_object_id
+from .entity_english_id import DeviceEnglishEntityId
 from .entity_errors import raise_service_error, translated_error
 from .identity import device_entity_unique_id
 from .projector.property_controls import (
@@ -69,7 +69,7 @@ def _iter_switch_entities(coordinator: YeelightProCoordinator) -> list["Yeelight
 
 
 class YeelightProSwitch(
-    EnglishEntityId, CoordinatorEntity[YeelightProCoordinator], SwitchEntity
+    DeviceEnglishEntityId, CoordinatorEntity[YeelightProCoordinator], SwitchEntity
 ):
     """Yeelight Pro 开关实体."""
 
@@ -123,12 +123,6 @@ class YeelightProSwitch(
         if projection is not None and projection.device_info is not None:
             return projection.device_info
         return {}
-
-    def english_object_id(self, domain: str) -> str | None:
-        """Return the English object id this entity registers under the first time."""
-        return device_english_object_id(
-            self.coordinator, self._device_id, domain=domain, unique_id=self.unique_id
-        )
 
     @property
     def name(self) -> str | None:

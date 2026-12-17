@@ -18,15 +18,15 @@ from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
 from .dynamic_entities import async_track_dynamic_entities
 from .entity_device_id import source_device_id
+from .entity_candidate_topology import group_row_name
 from .entity_category import device_entity_enabled_by_default, ha_entity_category
-from .entity_english_id import EnglishEntityId, device_english_object_id
+from .entity_english_id import DeviceEnglishEntityId
 from .entity_errors import raise_service_error
 from .identity import device_entity_unique_id
 from .number_group import (
     YeelightProGroupBrightness,
     YeelightProGroupColorTemp,
     group_row_id,
-    group_row_name,
 )
 from .projector.property_controls import (
     HANumberControlProjection,
@@ -100,7 +100,7 @@ def _iter_number_entities(coordinator: YeelightProCoordinator) -> list[NumberEnt
 
 
 class YeelightProDeviceNumber(
-    EnglishEntityId, CoordinatorEntity[YeelightProCoordinator], NumberEntity
+    DeviceEnglishEntityId, CoordinatorEntity[YeelightProCoordinator], NumberEntity
 ):
     """设备级可写数值属性实体."""
 
@@ -140,12 +140,6 @@ class YeelightProDeviceNumber(
                 if item.component_id == self._component_id
             ),
             None,
-        )
-
-    def english_object_id(self, domain: str) -> str | None:
-        """Return the English object id this entity registers under the first time."""
-        return device_english_object_id(
-            self.coordinator, self._device_id, domain=domain, unique_id=self.unique_id
         )
 
     @property

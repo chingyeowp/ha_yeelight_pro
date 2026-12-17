@@ -49,8 +49,6 @@ TRANSLATIONS = COMPONENT_ROOT / "translations"
 IOT_DOCS = ROOT / "docs" / "iot"
 PROPERTY_CSVS = ("基础组件_属性.csv", "基础信息_属性.csv")
 PROPERTY_PREFIX = "property_"
-# Stored option of a select with no choices, and the hand-kept select entry
-# whose name for it every select shares.
 EMPTY_STATE = "no_options_available"
 EMPTY_STATE_SOURCE = "device_property"
 # Home Assistant's rule for entity state translation keys.

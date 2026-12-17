@@ -13,7 +13,6 @@ from typing import Any
 
 MODEL_KEY_PREFIX = "model_"
 
-# Category model keys shared by the display and classification fallbacks.
 CATEGORY_MODEL_KEYS: dict[str, str] = {
     "light": "model_light",
     "contact_sensor": "model_door_sensor",
@@ -27,7 +26,6 @@ CATEGORY_MODEL_KEYS: dict[str, str] = {
     "gateway": "model_gateway",
 }
 
-# Whole-device screen models, which an official product name may replace.
 SCREEN_MODEL_KEYS = frozenset({
     "model_full_screen_panel",
     "model_panoramic_screen",

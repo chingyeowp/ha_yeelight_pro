@@ -60,6 +60,11 @@ def option_key(prop_id: str, code: str) -> str:
     return f"{_ENTITY_CATEGORY}.select.{property_key(prop_id)}.state.{code}"
 
 
+def entity_name_key(domain: str, entity_translation_key: str) -> str:
+    """Return the key of an entity's translated name."""
+    return f"{_ENTITY_CATEGORY}.{domain}.{entity_translation_key}.name"
+
+
 def runtime_property_key(prop_id: str) -> str:
     """Return the ``common`` key of a runtime-template property name."""
     return f"runtime_{translation_key(prop_id)}"
@@ -107,6 +112,16 @@ class Localizer:
     def in_language(self, language: str) -> Localizer:
         """Return the same snapshot rendering in another supported language."""
         return Localizer(language=language, catalogs=self.catalogs)
+
+    @property
+    def english(self) -> Localizer:
+        """Return the same snapshot rendering in English."""
+        return self.in_language(ENGLISH)
+
+    @property
+    def chinese(self) -> Localizer:
+        """Return the same snapshot rendering in Simplified Chinese."""
+        return self.in_language(SIMPLIFIED_CHINESE)
 
     def get(self, key: str, **placeholders: object) -> str | None:
         """Return the translated text for ``key``, or None when it is missing."""

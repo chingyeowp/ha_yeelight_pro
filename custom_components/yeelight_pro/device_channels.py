@@ -26,7 +26,6 @@ from .device_channel_semantics import (
 from .localization import Localizer, english_label
 from .utils import to_str
 
-# Translation keys of the labels for physical key positions, by key count.
 _POSITIONAL_CHANNEL_KEYS = {
     2: {
         1: "channel_left",
@@ -38,7 +37,6 @@ _POSITIONAL_CHANNEL_KEYS = {
         3: "channel_right",
     },
 }
-# Translation keys of Yeelight's own names for key positions.
 _POSITIONAL_LABEL_KEYS = {
     "左键": "channel_left",
     "中键": "channel_middle",

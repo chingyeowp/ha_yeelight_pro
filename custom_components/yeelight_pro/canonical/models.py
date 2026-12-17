@@ -92,7 +92,6 @@ class PropertyModel:
     default: Any = None
     value_range: ValueRangeModel | None = None
     value_list: list[ValueItemModel] = field(default_factory=list)
-    # Translation key of the property's label when the integration names it.
     label_key: str | None = None
 
     @classmethod

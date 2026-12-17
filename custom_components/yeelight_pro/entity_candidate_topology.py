@@ -65,7 +65,7 @@ def _iter_group_candidates(
         group_id = group.get("id") or group.get("groupId")
         if not group_id:
             continue
-        name = _group_name(group, group_id, localizer)
+        name = group_row_name(group, group_id, localizer=localizer)
         yield EntityCandidate(
             "light",
             entity_unique_id(coordinator, "group", group_id, "light"),
@@ -219,7 +219,7 @@ def _scene_name(scene: Mapping[str, Any], scene_id: str, localizer: Localizer) -
     return localizer.text("placeholder_scene_action", id=scene_id)
 
 
-def _group_name(group: Mapping[str, Any], group_id: Any, localizer: Localizer) -> str:
+def group_row_name(group: Mapping[str, Any], group_id: Any, *, localizer: Localizer) -> str:
     """Return a user-facing group name."""
     for key in ("name", "groupName", "group_name"):
         value = group.get(key)
@@ -228,4 +228,4 @@ def _group_name(group: Mapping[str, Any], group_id: Any, localizer: Localizer) -
     return localizer.text("placeholder_group", id=group_id)
 
 
-__all__ = ["iter_topology_entity_candidates"]
+__all__ = ["group_row_name", "iter_topology_entity_candidates"]

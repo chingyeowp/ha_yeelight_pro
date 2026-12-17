@@ -148,7 +148,6 @@ def test_lan_discovered_schema_uses_localized_manual_option() -> None:
     assert gateway_selector.config["translation_key"] == "lan_discovered_gateway"
     options = gateway_selector.config["options"]
     manual_option = next(item for item in options if item["value"] == "manual")
-    # 标签交给 selector 翻译；代码里不再放任何人类可读文案。
     assert manual_option["label"] == "manual"
     discovered_option = next(item for item in options if item["value"] == "192.168.1.10")
     assert discovered_option["label"] == "Gateway (192.168.1.10)"

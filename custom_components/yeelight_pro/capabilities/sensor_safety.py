@@ -21,7 +21,6 @@ SAFE_SCALAR_SENSOR_TYPES = frozenset({
     "uint16",
     "uint32",
 })
-# Catalog properties that carry keys, credentials, addresses or account state.
 SENSITIVE_SENSOR_PROPS = frozenset({
     "deviceKey",
     "eip",

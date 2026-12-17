@@ -159,7 +159,7 @@ LOCAL_HA_RUNTIME_SOURCE_TOKENS = {
     "custom_components/yeelight_pro/projector/climate_helpers.py": {
         "AC_MODE_TO_HVAC": "documented Yeelight acm to HA HVAC mapping",
         "HVAC_TO_AC_MODE": "HA HVAC to documented Yeelight acm mapping",
-        "AC_FAN_MODES": "documented Yeelight acf to HA fan mode mapping",
+        "HA_FAN_MODE_BY_ACF": "documented Yeelight acf to HA fan mode mapping",
         "climate_raw_mode_for_hvac": "climate mode write helper",
         "climate_raw_fan_for_mode": "climate fan speed write helper",
     },

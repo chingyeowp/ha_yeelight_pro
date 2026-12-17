@@ -93,7 +93,6 @@ def filter_dimension_schema(
         for value, label in choices
     ]
 
-    # 品类标签来自集成自带文案，交给 selector 翻译；房间、网关、设备名称是用户数据。
     extra: dict[str, str] = (
         {"translation_key": "device_filter_category"}
         if dimension == "categories"

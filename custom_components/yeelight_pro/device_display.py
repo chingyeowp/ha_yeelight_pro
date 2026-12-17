@@ -17,13 +17,13 @@ from .core.device_structural_models import (
 )
 from .core.model_keys import CATEGORY_MODEL_KEYS, SCREEN_MODEL_KEYS, is_model_key
 from . import device_channels
-from .localization import ENGLISH, Localizer
+from .localization import Localizer
 from .utils import to_str
 
 _CATEGORY_MODEL_KEYS = {**CATEGORY_MODEL_KEYS, "other": "model_other_device"}
 _CATEGORY_MODEL_KEY_SET = frozenset(_CATEGORY_MODEL_KEYS.values())
 _PRODUCT_ID_KEYS = ("pid", "productId", "product_id")
-_DEVICE_NAME_KEYS = ("name", "deviceName", "device_name", "n")
+DEVICE_NAME_KEYS = ("name", "deviceName", "device_name", "n")
 _DEVICE_ID_KEYS = ("device_id", "id", "did")
 _MODEL_PART_SEPARATOR = " / "
 _CJK = re.compile(r"[\u3000-\u9fff\uff00-\uffef]")
@@ -42,7 +42,7 @@ _OFFICIAL_PRODUCT_NAME_PREFIXES = (
 
 def device_name_label(payload: Mapping[str, Any], fallback_id: str) -> str:
     """Return a stable device label for forms without exposing raw payloads."""
-    return _first_text(payload, _DEVICE_NAME_KEYS) or f"Device {fallback_id}"
+    return _first_text(payload, DEVICE_NAME_KEYS) or f"Device {fallback_id}"
 
 
 def unnamed_device_name(
@@ -67,10 +67,10 @@ def entity_id_device_label(payload: Mapping[str, Any], *, localizer: Localizer) 
     """
     device_info = payload.get("device_info")
     model = to_str(device_info.get("model")) if isinstance(device_info, Mapping) else None
-    name = _first_text(payload, _DEVICE_NAME_KEYS)
+    name = _first_text(payload, DEVICE_NAME_KEYS)
     if name is not None and name != unnamed_device_name(payload, model, localizer=localizer):
         return name
-    english = localizer.in_language(ENGLISH)
+    english = localizer.english
     choice = _unnamed_model_choice(payload, model)
     return (
         render_model(choice, payload, localizer=english)
@@ -273,7 +273,7 @@ def _category_model_value(device_info: Mapping[str, Any]) -> str | None:
 
 def _official_product_name(device_info: Mapping[str, Any]) -> str | None:
     """Return an official-looking product name without trusting arbitrary aliases."""
-    name = _first_text(device_info, _DEVICE_NAME_KEYS)
+    name = _first_text(device_info, DEVICE_NAME_KEYS)
     if name is None:
         return None
     normalized = name.strip().casefold()

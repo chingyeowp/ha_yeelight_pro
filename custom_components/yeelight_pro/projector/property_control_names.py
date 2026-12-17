@@ -8,13 +8,11 @@ from typing import Any
 
 from ..canonical.models import ComponentInstanceModel, PropertyModel, ValueItemModel
 from ..capabilities.registry import property_spec
-from ..device_display import channel_name_label
-from ..localization import SIMPLIFIED_CHINESE, Localizer, option_key, property_key
+from ..device_display import DEVICE_NAME_KEYS, channel_name_label
+from ..localization import Localizer, option_key, property_key
 from ..utils import to_str
 from .common import component_display_label, component_index
 
-# Component names Yeelight sends, in English or Chinese, that add nothing in
-# front of a property label.
 GENERIC_COMPONENT_LABELS = frozenset({
     "other",
     "custom",
@@ -34,10 +32,7 @@ GENERIC_COMPONENT_LABELS = frozenset({
     "继电器开关",
 })
 ASCII_WORD_RE = re.compile(r"[A-Za-z]{2,}")
-# Readable label of a select code the translation files do not name.
 UNCATALOGUED_OPTION_KEY = "placeholder_option"
-# Translation key of selects whose choices the catalog does not list; it only
-# names the empty state.
 UNCATALOGUED_SELECT_KEY = "device_property"
 
 
@@ -59,7 +54,7 @@ def control_name(
         component,
         prop,
         device_payload,
-        localizer.in_language(SIMPLIFIED_CHINESE),
+        localizer.chinese,
     )
     component_name = (
         _component_label(component, device_payload, localizer) if shown else None
@@ -213,14 +208,10 @@ def _same_label(value: str, payload: Mapping[str, Any] | None) -> bool:
     """Return whether component label duplicates the device label."""
     if payload is None:
         return False
-    names = (
-        payload.get("name"),
-        payload.get("deviceName"),
-        payload.get("device_name"),
-        payload.get("n"),
-    )
     normalized = _normalize_label(value)
-    return any(normalized == _normalize_label(item) for item in names)
+    return any(
+        normalized == _normalize_label(payload.get(key)) for key in DEVICE_NAME_KEYS
+    )
 
 
 def _normalize_label(value: Any) -> str:

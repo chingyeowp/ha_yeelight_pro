@@ -13,11 +13,12 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
 from .core.group_rows import group_value_range
+from .entity_candidate_topology import group_row_name
 from .entity_english_id import EnglishEntityId, house_english_object_id
 from .entity_errors import raise_service_error
 from .house_metadata import house_device_info
 from .identity import entity_unique_id
-from .localization import ENGLISH, Localizer
+from .localization import Localizer
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -57,7 +58,7 @@ class _YeelightProGroupNumber(
 
     def english_object_id(self, domain: str) -> str | None:
         """Return the English object id this entity registers under the first time."""
-        english = self._coordinator.localizer.in_language(ENGLISH)
+        english = self._coordinator.localizer.english
         return house_english_object_id(
             self._coordinator, self._name_in(english), english=english
         )
@@ -166,16 +167,6 @@ def group_row_id(group: Mapping[str, Any]) -> str | None:
         if (value := group.get(key)) is not None and (text := str(value).strip()):
             return text
     return None
-
-
-def group_row_name(
-    group: Mapping[str, Any], group_id: str, *, localizer: Localizer
-) -> str:
-    """从灯组载荷提取最新展示名称."""
-    for key in ("name", "groupName", "group_name"):
-        if isinstance(value := group.get(key), str) and value.strip():
-            return value.strip()
-    return localizer.text("placeholder_group", id=group_id)
 
 
 def _find_group(coordinator: YeelightProCoordinator, group_id: str) -> dict[str, Any] | None:

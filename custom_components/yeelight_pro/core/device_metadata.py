@@ -17,10 +17,9 @@ from .device_structural_models import (
     is_weak_display_model_label,
 )
 from .firmware_metadata import firmware_version
-from ..device_display import device_model_name, unnamed_device_name
+from ..device_display import DEVICE_NAME_KEYS, device_model_name, unnamed_device_name
 from ..localization import Localizer
 
-_DEVICE_NAME_KEYS = ("name", "deviceName", "device_name", "n")
 _ROOM_NAME_KEYS = ("roomName", "room_name", "room")
 _ROOM_ID_KEYS = ("roomId", "room_id", "roomid")
 _ROOM_IDS_KEYS = ("roomIds", "room_ids", "roomids")
@@ -171,7 +170,7 @@ def _device_name(
     localizer: Localizer,
 ) -> str:
     """Return the Yeelight device name, or the rendered model when it has none."""
-    return _first_text(payload, _DEVICE_NAME_KEYS) or unnamed_device_name(
+    return _first_text(payload, DEVICE_NAME_KEYS) or unnamed_device_name(
         payload, model, localizer=localizer
     )
 
@@ -223,7 +222,7 @@ def _structural_model_label_from_components(payload: Mapping[str, Any]) -> str |
     payload_without_names = {
         key: value
         for key, value in payload.items()
-        if key not in _DEVICE_NAME_KEYS
+        if key not in DEVICE_NAME_KEYS
     }
     return display_structural_model_label(payload_without_names)
 

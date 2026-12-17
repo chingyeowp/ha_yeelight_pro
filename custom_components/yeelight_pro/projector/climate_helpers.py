@@ -19,9 +19,7 @@ AC_MODE_TO_HVAC: dict[int, HVACMode] = {
 HVAC_TO_AC_MODE: dict[HVACMode, int] = {
     mode: raw for raw, mode in AC_MODE_TO_HVAC.items()
 }
-# Yeelight acf values that match Home Assistant's built-in fan modes, which
-# Home Assistant translates itself.
-AC_FAN_MODES: dict[int, str] = {
+HA_FAN_MODE_BY_ACF: dict[int, str] = {
     1: FAN_HIGH,
     2: FAN_MEDIUM,
     4: FAN_LOW,
@@ -131,7 +129,7 @@ def climate_fan_modes(
 
     values = _schema_fan_values(schema_component)
     if not values:
-        values = sorted(AC_FAN_MODES)
+        values = sorted(HA_FAN_MODE_BY_ACF)
     return [climate_fan_label(value, localizer) for value in values]
 
 
@@ -143,7 +141,7 @@ def climate_fan_mode_values(
     """Return fan-mode-to-raw fan speed values."""
     values = _schema_fan_values(schema_component)
     if not values:
-        values = sorted(AC_FAN_MODES)
+        values = sorted(HA_FAN_MODE_BY_ACF)
     return {climate_fan_label(value, localizer): value for value in values}
 
 
@@ -168,7 +166,7 @@ def climate_fan_label(raw_value: int, localizer: Localizer) -> str:
     A speed Home Assistant has no built-in mode for is stored as a readable
     label in the system language.
     """
-    mode = AC_FAN_MODES.get(raw_value)
+    mode = HA_FAN_MODE_BY_ACF.get(raw_value)
     if mode is not None:
         return mode
     return localizer.text("placeholder_fan_speed", value=raw_value)
@@ -216,7 +214,7 @@ def _normalize_label(value: str) -> str:
 
 
 __all__ = [
-    "AC_FAN_MODES",
+    "HA_FAN_MODE_BY_ACF",
     "AC_MODE_TO_HVAC",
     "CLIMATE_MAIN_ENTITY_PROPS",
     "CLIMATE_PROPERTY_PROPS",

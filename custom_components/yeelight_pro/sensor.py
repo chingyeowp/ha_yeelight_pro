@@ -17,7 +17,7 @@ from .core.coordinator import YeelightProCoordinator
 from .dynamic_entities import async_track_dynamic_entities
 from .entity_device_id import source_device_id
 from .entity_category import device_entity_enabled_by_default, ha_entity_category
-from .entity_english_id import EnglishEntityId, device_english_object_id
+from .entity_english_id import DeviceEnglishEntityId
 from .identity import device_entity_unique_id
 from .projector.sensor import HASensorProjection, project_sensors
 
@@ -86,7 +86,7 @@ def _iter_sensor_entities(coordinator: YeelightProCoordinator) -> list["Yeelight
 
 
 class YeelightProSensor(
-    EnglishEntityId, CoordinatorEntity[YeelightProCoordinator], SensorEntity
+    DeviceEnglishEntityId, CoordinatorEntity[YeelightProCoordinator], SensorEntity
 ):
     """Yeelight Pro 传感器实体."""
 
@@ -125,12 +125,6 @@ class YeelightProSensor(
         return next(
             (item for item in projections if item.component_id == self._component_id),
             None,
-        )
-
-    def english_object_id(self, domain: str) -> str | None:
-        """Return the English object id this entity registers under the first time."""
-        return device_english_object_id(
-            self.coordinator, self._device_id, domain=domain, unique_id=self.unique_id
         )
 
     @property

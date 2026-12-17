@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 
 from custom_components.yeelight_pro.const import DOMAIN
 from custom_components.yeelight_pro.core.device_payload import DevicePayloadBuilder
-from custom_components.yeelight_pro.localization import Localizer
+from custom_components.yeelight_pro.localization import Localizer, async_load_localizer
 from custom_components.yeelight_pro.light import YeelightProLight
 from custom_components.yeelight_pro.number import YeelightProDeviceNumber
 from custom_components.yeelight_pro.sensor import YeelightProSensor
@@ -26,7 +26,6 @@ from .entity_id_english_helpers import (
     registered_entry,
     use_devices,
 )
-from .localization_helpers import ENGLISH_LOCALIZER
 from .projection_helpers import projection_payload
 from .test_entity_lifecycle_entity_id_languages import _presence_sensor
 from .test_entity_names_english import _living_room_light
@@ -85,19 +84,23 @@ async def test_new_battery_sensor_gets_english_entity_id(
 
 async def test_new_entity_on_german_system_gets_english_entity_id(
     hass: HomeAssistant,
+    enable_custom_integrations: None,
     mock_coordinator,
 ) -> None:
     """German systems show English integration text and get the tagged English ID."""
-    use_devices(hass, mock_coordinator, "de", ENGLISH_LOCALIZER, [_presence_sensor()])
+    hass.config.language = "de"
+    localizer = await async_load_localizer(hass)
+    use_devices(hass, mock_coordinator, "de", localizer, [_presence_sensor()])
     sensor = YeelightProSensor(mock_coordinator, 401, component_id="battery")
 
     await add_entities(hass, new_config_entry(hass), "sensor", [sensor])
 
     registry_entry = registered_entry(hass, "sensor", sensor)
-    assert (registry_entry.entity_id, registry_entry.options) == (
-        "sensor.mbr_presence_battery",
-        TAG,
-    )
+    assert (
+        registry_entry.entity_id,
+        registry_entry.original_name,
+        registry_entry.options,
+    ) == ("sensor.mbr_presence_battery", "Battery", TAG)
 
 
 @SYSTEMS

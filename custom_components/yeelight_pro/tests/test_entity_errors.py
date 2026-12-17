@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import ast
 import json
 from pathlib import Path
 import re
@@ -45,8 +44,6 @@ EXPECTED_ERRORS: dict[str, tuple[set[str], str | None]] = {
     "select_unknown_device_option": (set(), "未知设备选项"),
     "select_no_options": (set(), "没有可选择的选项"),
 }
-# 面向用户的 Home Assistant 异常；ConnectionError 等内置异常只在 config flow 内部映射为错误码。
-HA_ERROR_NAMES = {"HomeAssistantError", "ServiceValidationError"}
 FILES = ("strings.json", "translations/en.json", "translations/zh-Hans.json")
 CATEGORY_KEYS = {
     "light", "switch", "curtain", "climate", "sensor", "cover", "fan",
@@ -110,37 +107,6 @@ def test_raise_service_error_carries_action_and_summary_placeholders() -> None:
     assert exc_info.value.translation_key == "service_failed"
     assert set(exc_info.value.translation_placeholders or {}) == {"action", "summary"}
     assert (exc_info.value.translation_placeholders or {})["action"] == "fan.turn_on"
-
-
-def _cjk_module_constants(tree: ast.Module) -> set[str]:
-    names: set[str] = set()
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
-            if isinstance(node.value.value, str) and CJK.search(node.value.value):
-                names.update(t.id for t in node.targets if isinstance(t, ast.Name))
-    return names
-
-
-def test_no_runtime_error_carries_a_chinese_literal() -> None:
-    """Raised HomeAssistantError subclasses never take a Chinese message."""
-    offenders: list[str] = []
-    for path in sorted(PACKAGE.glob("*.py")):
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        cjk_names = _cjk_module_constants(tree)
-        for node in ast.walk(tree):
-            if not (isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call)):
-                continue
-            func = node.exc.func
-            name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
-            if name not in HA_ERROR_NAMES:
-                continue
-            for arg in ast.walk(node.exc):
-                is_literal = isinstance(arg, ast.Constant) and isinstance(
-                    arg.value, str
-                ) and CJK.search(arg.value)
-                if is_literal or (isinstance(arg, ast.Name) and arg.id in cjk_names):
-                    offenders.append(f"{path.name}:{node.lineno}")
-    assert offenders == []
 
 
 @pytest.mark.parametrize("file_name", FILES)

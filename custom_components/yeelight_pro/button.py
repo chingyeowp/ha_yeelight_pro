@@ -23,7 +23,6 @@ from .entity_english_id import EnglishEntityId, house_english_object_id
 from .entity_errors import raise_service_error
 from .house_metadata import house_device_info
 from .identity import entity_unique_id
-from .localization import ENGLISH
 from .scene_helpers import scene_row_id, scene_row_name
 
 _LOGGER = logging.getLogger(__name__)
@@ -97,7 +96,7 @@ class YeelightProSceneButton(
         scene = self._scene
         if scene is None:
             return None
-        english = self._coordinator.localizer.in_language(ENGLISH)
+        english = self._coordinator.localizer.english
         name = scene_row_name(scene, self._scene_id, localizer=english)
         return house_english_object_id(self._coordinator, name, english=english)
 

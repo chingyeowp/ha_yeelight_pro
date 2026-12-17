@@ -31,7 +31,6 @@ from custom_components.yeelight_pro.projector import event_helpers
 from .cjk_literal_scan import COMPONENT_ROOT, runtime_sources
 
 LANGUAGES = ("en", "zh-Hans")
-# String constants that look like model or channel keys but name fields or functions.
 NON_KEY_IDENTIFIERS = frozenset({
     "channel_count",
     "channel_exceeds_product_hint",

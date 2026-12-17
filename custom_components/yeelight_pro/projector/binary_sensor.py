@@ -35,7 +35,6 @@ from .common import (
 
 _LOGGER = logging.getLogger(__name__)
 
-# Each spec's label is the translation of ``binary_sensor_<component_id>``.
 BINARY_SENSOR_SPECS: dict[str, dict[str, str | None]] = {
     "mv": {
         "component_id": "motion",

@@ -42,7 +42,6 @@ AC_PROPERTIES: tuple[dict[str, str], ...] = (
     {"propId": "acct", "access": "read_only"},
     {"propId": "acf", "access": "read_write"},
 )
-# Each LAN type names its model by a ``model_*`` translation key.
 LAN_TYPE_SPECS: dict[int, dict[str, Any]] = {
     1: {"category": "light", "model": "model_on_off_light", "params": _LIGHT_PARAMS[1]},
     2: {"category": "light", "model": "model_dimmable_light", "params": _LIGHT_PARAMS[2]},

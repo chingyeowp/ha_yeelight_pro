@@ -9,7 +9,6 @@ from typing import Any
 from .capabilities.registry import iot_registry, product_spec
 from .device_channel_semantics import component_name_key
 
-# Categories of the key and circuit components that name a device's channels.
 _CHANNEL_COMPONENT_CATEGORIES = frozenset({"knob_switch", "relay_switch", "scene_panel"})
 _COMPONENT_KEY_SEPARATORS = re.compile(r"[\s_-]+")
 

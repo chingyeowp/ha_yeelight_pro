@@ -19,7 +19,6 @@ from .registry_sensor_safety import (
     safe_registry_sensor_property,
 )
 
-# Sensor component ids of telemetry with a fixed label, by property.
 SENSOR_COMPONENT_IDS = {
     "t": "temperature",
     "temp": "internal_temperature",

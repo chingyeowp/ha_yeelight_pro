@@ -37,10 +37,8 @@ LOCALIZERS = {ENGLISH: ENGLISH_LOCALIZER, SIMPLIFIED_CHINESE: CHINESE_LOCALIZER}
 
 # unique id: (English name, Simplified Chinese name)
 NAMES = {
-    # A scene panel and a knob switch whose key has only its identifier.
     "yeelight_pro_16_scene_panel_3_event": ("Button 3 event", "scene_panel_3 事件"),
     "yeelight_pro_21_knob_switch_3_event": ("Button 3 event", "knob_switch_3 事件"),
-    # The single light component of a color temperature light.
     "yeelight_pro_23_light_min_level_number": (
         "Minimum output level",
         "色温灯 设备的最小输出等级",
@@ -52,20 +50,16 @@ NAMES = {
     "yeelight_pro_23_light_dd_number": ("Default transition time", "色温灯 默认渐变时长"),
     "yeelight_pro_23_light_slisaon_select": ("Flash-off", "色温灯 是否开启闪断"),
     "yeelight_pro_23_light_bp_select": ("Power-on behavior", "色温灯 上电后状态"),
-    # Events of a two-circuit switch whose circuits Yeelight names 开关.
     "yeelight_pro_24_switch_1_event": ("Switch 1", "开关"),
     "yeelight_pro_24_switch_2_event": ("Switch 2", "开关"),
-    # The backlight of a scene panel.
     "yeelight_pro_25_backlight_indicator_blp_switch": (
         "Backlight indicator Backlight",
         "背光指示灯组件 背光灯开关",
     ),
-    # Catalogued knob switch and DALI panel events.
     "yeelight_pro_28_knob_switch_event": ("Knob switch event", "旋钮开关事件"),
     "yeelight_pro_29_scene_panel_event": ("Scene panel event", "dali情景按键事件"),
     "yeelight_pro_29_human_sensor_event": ("Human sensor", "dali人感传感器"),
     "yeelight_pro_29_light_sensor_event": ("Light sensor", "dali光感传感器"),
-    # The second light of a two-light product.
     "yeelight_pro_30_light_2": ("Circuit 2", "彩光灯"),
     "yeelight_pro_30_light_2_dd_number": (
         "Light 2 Default transition time",
@@ -75,7 +69,6 @@ NAMES = {
         "Light 2 Flash-off supported",
         "彩光灯 支持闪断",
     ),
-    # Sensors of DALI sensors and of a thermostat component.
     "yeelight_pro_31_human_sensor_illuminance": (
         "Motion sensor Illuminance",
         "dali人感传感器 光照",

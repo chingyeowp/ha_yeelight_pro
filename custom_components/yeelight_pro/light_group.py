@@ -23,7 +23,7 @@ from .entity_errors import raise_service_error
 from .house_metadata import house_device_info
 from .identity import entity_unique_id
 from .light_control_helpers import transition_duration_ms
-from .localization import ENGLISH, Localizer
+from .localization import Localizer
 from .projector.light_helpers import (
     DEFAULT_MAX_COLOR_TEMP_KELVIN,
     DEFAULT_MIN_COLOR_TEMP_KELVIN,
@@ -70,7 +70,7 @@ class YeelightProGroupLight(
 
     def english_object_id(self, domain: str) -> str | None:
         """Return the English object id this entity registers under the first time."""
-        english = self.coordinator.localizer.in_language(ENGLISH)
+        english = self.coordinator.localizer.english
         name = self._name_in(english)
         if name is None:
             return None

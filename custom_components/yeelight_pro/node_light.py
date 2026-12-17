@@ -21,7 +21,6 @@ from .entity_errors import raise_service_error
 from .house_metadata import house_device_info
 from .identity import coordinator_identity_scope
 from .light_control_helpers import transition_duration_ms
-from .localization import ENGLISH
 from .light_group import (
     _color_mode_from_params,
     _rgb_color_from_params,
@@ -86,7 +85,7 @@ class YeelightProNodeLight(
         node = self._node
         if node is None:
             return None
-        english = self.coordinator.localizer.in_language(ENGLISH)
+        english = self.coordinator.localizer.english
         name = node_light_entity_name(
             self.coordinator, node, self._node_kind, self._node_id, localizer=english
         )

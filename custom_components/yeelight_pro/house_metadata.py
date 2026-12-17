@@ -12,7 +12,6 @@ from .const import CONF_HOUSE_NAME, DOMAIN
 from .identity import coordinator_identity_scope, scoped_house_identifier
 from .localization import SUPPORTED_LANGUAGES, Localizer
 
-# Generated id placeholders such as "House 12345" or "Yeelight Pro 12345".
 _HOUSE_PLACEHOLDER_RE = re.compile(
     r"^(?:house|home|project|yeelight(?:\s+pro)?)\s+(?=[\w:-]*\d)[\w:-]+$",
     re.IGNORECASE,

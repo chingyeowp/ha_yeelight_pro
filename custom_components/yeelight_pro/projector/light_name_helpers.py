@@ -9,7 +9,6 @@ from ..localization import Localizer
 from ..utils import to_int, to_str
 from .common import component_index, humanize_component_id
 
-# Translation keys of the light types product schemas name in English.
 LIGHT_TECHNICAL_NAME_KEYS = {
     "color temperature light": "model_color_temperature_light",
     "color light": "model_color_light",

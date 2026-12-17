@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 import logging
 from typing import Any
 
@@ -13,6 +13,7 @@ from .entity_category import ha_entity_category
 from .entity_candidates import EntityCandidate, EntityKey
 from .entity_lifecycle_entity_id import (
     all_registry_entity_ids,
+    may_migrate_entity_id,
     safe_entity_id_migration,
 )
 
@@ -56,13 +57,14 @@ def sync_active_registry_metadata(
     hass: HomeAssistant,
     registry_entries: list[er.RegistryEntry],
     active_entity_candidates: dict[EntityKey, EntityCandidate],
-    chinese_entity_candidates: Mapping[EntityKey, EntityCandidate],
+    migration_target_candidates: Callable[[], Mapping[EntityKey, EntityCandidate]],
 ) -> int:
     """Refresh integration-owned registry metadata for active entities.
 
     Names come from the system-language candidates. The entity_id migration
     reads the Chinese candidates, so it moves an entity exactly as it did
-    before names followed the system language.
+    before names followed the system language. They are fetched only for
+    entries the migration could move.
     """
     if not registry_entries:
         return 0
@@ -77,12 +79,16 @@ def sync_active_registry_metadata(
         candidate = active_entity_candidates.get(key)
         if candidate is None:
             continue
-        kwargs = _active_metadata_update_kwargs(
-            registry_entry,
-            candidate,
-            chinese_entity_candidates[key],
-            current_entity_ids=current_entity_ids,
+        new_entity_id = (
+            safe_entity_id_migration(
+                registry_entry,
+                migration_target_candidates()[key],
+                current_entity_ids=current_entity_ids,
+            )
+            if may_migrate_entity_id(registry_entry)
+            else None
         )
+        kwargs = _active_metadata_update_kwargs(registry_entry, candidate, new_entity_id)
         if not kwargs:
             continue
         applied_kwargs = _update_active_registry_entry(
@@ -151,17 +157,11 @@ def _update_active_registry_entry(
 def _active_metadata_update_kwargs(
     registry_entry: er.RegistryEntry,
     candidate: EntityCandidate,
-    chinese_candidate: EntityCandidate,
-    *,
-    current_entity_ids: set[str] | None = None,
+    new_entity_id: str | None,
 ) -> dict[str, Any]:
     """Return safe registry metadata changes without touching user custom names."""
     kwargs: dict[str, Any] = {}
-    if new_entity_id := safe_entity_id_migration(
-        registry_entry,
-        chinese_candidate,
-        current_entity_ids=current_entity_ids,
-    ):
+    if new_entity_id:
         kwargs["new_entity_id"] = new_entity_id
     if getattr(registry_entry, "original_name", None) != candidate.name:
         kwargs["original_name"] = candidate.name
