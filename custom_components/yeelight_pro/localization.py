@@ -44,6 +44,40 @@ def translation_key(identifier: str) -> str:
     return "_".join(part for part in words.lower().split("_") if part)
 
 
+def property_key(prop_id: str) -> str:
+    """Return the ``common`` key of a catalogued property's label.
+
+    A catalogued select uses the same key as its entity translation key, so
+    its option names live under ``entity.select.<key>.state.<code>``.
+    """
+    return f"property_{translation_key(prop_id)}"
+
+
+def runtime_property_key(prop_id: str) -> str:
+    """Return the ``common`` key of a runtime-template property name."""
+    return f"runtime_{translation_key(prop_id)}"
+
+
+def sensor_key(sensor_id: str) -> str:
+    """Return the ``common`` key of a sensor label, by its sensor id."""
+    return f"sensor_{translation_key(sensor_id)}"
+
+
+def binary_sensor_key(sensor_id: str) -> str:
+    """Return the ``common`` key of a binary-sensor label, by its sensor id."""
+    return f"binary_sensor_{translation_key(sensor_id)}"
+
+
+def analytics_key(sensor_id: str) -> str:
+    """Return the ``common`` key of a house analytics sensor name."""
+    return f"analytics_{translation_key(sensor_id)}"
+
+
+def node_key(node_kind: str) -> str:
+    """Return the ``common`` key of a topology node label (room, area, house)."""
+    return f"node_{translation_key(node_kind)}"
+
+
 def english_label(identifier: str) -> str:
     """Return a readable English label built from an identifier."""
     words = translation_key(identifier).split("_")
