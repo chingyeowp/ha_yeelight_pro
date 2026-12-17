@@ -24,18 +24,6 @@ def method_supports(method: Any, parameter_name: str) -> bool:
         return False
 
 
-def entry_device_with_identifier(
-    device_registry: dr.DeviceRegistry,
-    entry_id: str,
-    identifier: tuple[str, str],
-) -> dr.DeviceEntry | None:
-    """Return the config entry's device that carries ``identifier``."""
-    for device_entry in dr.async_entries_for_config_entry(device_registry, entry_id):
-        if identifier in device_entry.identifiers:
-            return device_entry
-    return None
-
-
 def device_config_entry_ids(device_entry: Any) -> frozenset[str]:
     """Return the config entries a device belongs to.
 
@@ -79,6 +67,5 @@ def added_identity_kwargs(
 __all__ = [
     "added_identity_kwargs",
     "device_config_entry_ids",
-    "entry_device_with_identifier",
     "method_supports",
 ]

@@ -109,7 +109,6 @@ def _ensure_floor_ids(hass: HomeAssistant, plan: FloorPlan) -> dict[str, str]:
                 _LOGGER.warning("无法创建楼层 %s", spec.name)
                 continue
         else:
-            # Pass only changed fields: HA treats an omitted keyword as "keep".
             changes: dict[str, Any] = {}
             if spec.aliases and not entry.aliases >= spec.aliases:
                 changes["aliases"] = set(entry.aliases) | set(spec.aliases)

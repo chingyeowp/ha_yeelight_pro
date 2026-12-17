@@ -48,13 +48,7 @@ def house_device_fields(coordinator: Any) -> dict[str, Any]:
 
 def house_device_info(coordinator: Any) -> DeviceInfo:
     """返回家庭级辅助实体交给 HA 的 device_info。"""
-    fields = house_device_fields(coordinator)
-    return DeviceInfo(
-        identifiers=fields["identifiers"],
-        manufacturer=fields["manufacturer"],
-        model=fields["model"],
-        name=fields["name"],
-    )
+    return DeviceInfo(**house_device_fields(coordinator))
 
 
 def house_name_from_choice(choices: Mapping[Any, str], house_id: Any) -> str:
