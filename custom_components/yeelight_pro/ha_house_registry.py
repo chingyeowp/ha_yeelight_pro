@@ -62,8 +62,8 @@ def _house_device_entries(
     """Return current and legacy house helper devices for one config entry."""
     return [
         item
-        for item in device_registry.devices.values()
-        if entry.entry_id in item.config_entries and bool(item.identifiers & identifiers)
+        for item in dr.async_entries_for_config_entry(device_registry, entry.entry_id)
+        if item.identifiers & identifiers
     ]
 
 

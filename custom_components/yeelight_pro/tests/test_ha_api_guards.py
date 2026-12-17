@@ -6,6 +6,8 @@ The CI run on the newest test harness cannot see everything Home Assistant
 
 from __future__ import annotations
 
+import ast
+from pathlib import Path
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -91,3 +93,19 @@ async def test_house_device_registry_sync_does_not_read_device_info_as_mapping(
     assert house_device.manufacturer == "Yeelight"
     assert house_device.model == "Yeelight Pro 家庭"
     assert house_identifier in active_device_identifiers(coordinator)
+
+
+def test_runtime_modules_do_not_import_the_undefined_sentinel() -> None:
+    """Newer HA deprecates the UNDEFINED alias, so runtime code passes only changed fields."""
+    package = Path(house_metadata.__file__).parent
+    offenders: list[str] = []
+    for path in sorted(package.rglob("*.py")):
+        if "tests" in path.relative_to(package).parts:
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module == "homeassistant.helpers.typing":
+                names = {alias.name for alias in node.names}
+                if names & {"UNDEFINED", "UndefinedType"}:
+                    offenders.append(str(path.relative_to(package)))
+    assert offenders == []
