@@ -3,7 +3,8 @@
 A fixture house is set up through Home Assistant with the system language set
 to English. Every device and area name, model, entity id, entity name and
 option is then read back from the registries and the state machine. Chinese
-may appear only inside names the user typed in the Yeelight app.
+may appear only inside names the user typed in the Yeelight app, and no entity
+name shows a raw identifier such as ``scene_panel_3``.
 """
 
 from __future__ import annotations
@@ -33,13 +34,6 @@ OPTION_ATTRIBUTES = (
     "event_types",
     "effect_list",
 )
-# Chinese the integration still shows on English systems. Each entry is display
-# text that must move to the translation files; remove it once it is fixed.
-KNOWN_LEAKS = {
-    "开关": "pending: display text - Yeelight component name used as an event name",
-    "背光指示灯组件": "pending: display text - Yeelight component name prefixes a switch name",
-    "色温灯": "pending: display text - Yeelight component name prefixes helper names",
-}
 
 
 def _without_user_names(text: str) -> str:
@@ -75,13 +69,10 @@ def _shown_texts(hass: HomeAssistant, entry: ConfigEntry) -> Iterator[tuple[str,
                 yield f"{entity.entity_id} {attribute}", str(option)
 
 
-def _leftover_chinese(texts: list[tuple[str, str]], allowed: set[str]) -> dict[str, str]:
+def _leftover_chinese(texts: list[tuple[str, str]]) -> dict[str, str]:
     leftovers: dict[str, str] = {}
     for where, text in texts:
-        remaining = _without_user_names(text)
-        for fragment in sorted(allowed, key=len, reverse=True):
-            remaining = remaining.replace(fragment, "")
-        if CJK.search(remaining):
+        if CJK.search(_without_user_names(text)):
             leftovers[where] = text
     return leftovers
 
@@ -97,25 +88,19 @@ async def test_english_house_shows_no_integration_chinese(
     texts = list(_shown_texts(hass, entry))
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     models = {device.name: device.model for device in devices}
-    entity_entries = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    house_device_ids = {
-        device.id for device in devices if device.model == "Yeelight Pro home"
-    }
-    device_entities = [
-        item
-        for item in entity_entries
-        if item.device_id is not None and item.device_id not in house_device_ids
+    entity_names = [
+        item.original_name
+        for item in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+        if item.original_name
     ]
 
     assert len(devices) == FIXTURE_DEVICE_COUNT + 1
-    assert _leftover_chinese(texts, set(KNOWN_LEAKS)) == {}
+    assert _leftover_chinese(texts) == {}
+    assert [name for name in entity_names if "_" in name] == []
     assert models["Color light 12"] == "Color light"
     assert models["Door sensor 17"] == "Door sensor"
     assert models["玄关灯"] == "On/off light"
     assert models["Yeelight device 27"] == "Other device"
-    if device_entities:
-        shown = " ".join(_without_user_names(text) for _, text in texts)
-        assert [leak for leak in KNOWN_LEAKS if leak not in shown] == []
 
     await hass.config_entries.async_unload(entry.entry_id)
 
@@ -128,4 +113,4 @@ def test_leak_check_flags_chinese_outside_user_names() -> None:
         ("integration text", "玄关灯 亮度"),
     ]
 
-    assert _leftover_chinese(texts, set()) == {"integration text": "玄关灯 亮度"}
+    assert _leftover_chinese(texts) == {"integration text": "玄关灯 亮度"}

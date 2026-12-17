@@ -15,7 +15,6 @@ from ..canonical.models import HADeviceInstanceModel
 from ..device_display import channel_name_label
 from ..identity import payload_entity_unique_id_prefix
 from ..localization import Localizer
-from ..utils import to_str
 from .common import (
     component_index,
     humanize_component_id,
@@ -24,6 +23,7 @@ from .common import (
     product_component,
     schema_backed_component_available,
     state_value,
+    yeelight_component_name,
 )
 from .device import flatten_instance_state, project_payload_device_info
 from .platform_evidence import (
@@ -320,10 +320,9 @@ def _project_cover_name(
     ):
         return channel
 
-    for value in (component.name, component.desc):
-        if text := to_str(value):
-            return text
-    return humanize_component_id(component.component_id)
+    return yeelight_component_name(
+        component, localizer=localizer
+    ) or humanize_component_id(component.component_id, localizer=localizer)
 
 
 def _is_primary_cover_component(component: ComponentInstanceModel) -> bool:

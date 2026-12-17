@@ -37,13 +37,13 @@ def _project_light_name(
         suffix = lowered.removeprefix("light_").strip("_")
         if suffix.isdigit():
             return _indexed_channel_name(to_int(suffix), total=total, localizer=localizer)
-        return humanize_component_id(suffix)
+        return humanize_component_id(suffix, localizer=localizer)
     if lowered.startswith("light"):
         suffix = lowered.removeprefix("light")
         if suffix.isdigit():
             return _indexed_channel_name(to_int(suffix), total=total, localizer=localizer)
         return None
-    return humanize_component_id(component.component_id)
+    return humanize_component_id(component.component_id, localizer=localizer)
 
 
 def _indexed_channel_name(
@@ -58,7 +58,10 @@ def _indexed_channel_name(
 def _friendly_component_name(
     component: ComponentInstanceModel, localizer: Localizer
 ) -> str | None:
-    """返回来自产品 schema 的组件友好名称，过滤技术占位名。"""
+    """返回来自产品 schema 的组件友好名称，过滤技术占位名。
+
+    Yeelight's own Chinese name is shown only on Simplified Chinese systems.
+    """
     index = component_index(component.component_id)
     for value in (getattr(component, "desc", None), getattr(component, "name", None)):
         text = to_str(value)
@@ -73,7 +76,8 @@ def _friendly_component_name(
             continue
         if key := _technical_light_name_key(friendly):
             return localizer.text(key)
-        return friendly
+        if localizer.is_chinese:
+            return friendly
     return None
 
 

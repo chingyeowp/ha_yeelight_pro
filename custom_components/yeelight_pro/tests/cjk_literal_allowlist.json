@@ -175,14 +175,6 @@
       ]
     },
     {
-      "module": "converter/runtime_inference_helpers.py",
-      "scope": "_runtime_component_name",
-      "reason": "yeelight source: stands in for the Yeelight registry name of the fresh-air component (新风, component 42) so component matching recognises it",
-      "strings": [
-        "新风"
-      ]
-    },
-    {
       "module": "converter/runtime_subdevices.py",
       "scope": "_access_allows_write",
       "reason": "matching: reads Yeelight's Chinese access text",
@@ -438,8 +430,8 @@
     },
     {
       "module": "device_channels.py",
-      "scope": "_is_positional_channel_label",
-      "reason": "matching: recognises Yeelight's positional key names (左键, 中键, 右键)",
+      "scope": "_POSITIONAL_LABEL_KEYS",
+      "reason": "matching: maps Yeelight's positional key names (左键, 中键, 右键) to the translation keys English systems show instead",
       "strings": [
         "中键",
         "右键",

@@ -51,7 +51,9 @@ def control_name(
     """Return a helper entity name: the component label, then the property label.
 
     Whether the component label is shown is decided on the Chinese labels, so
-    an entity is built from the same parts in every language.
+    an entity is built from the same parts in every language. A label that
+    adds nothing in the display language, such as ``Light`` for a light whose
+    Yeelight name is 色温灯, is left out.
     """
     shown = _shows_component_label(
         component,
@@ -62,6 +64,8 @@ def control_name(
     component_name = (
         _component_label(component, device_payload, localizer) if shown else None
     )
+    if component_name and _is_generic_component_label(component_name):
+        component_name = None
     prop_name = property_label(prop, localizer)
     if component_name and prop_name:
         return f"{component_name} {prop_name}"

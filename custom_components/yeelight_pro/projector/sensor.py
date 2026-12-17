@@ -27,6 +27,7 @@ from .common import (
     load_instance,
     load_product_model,
     payload_available,
+    yeelight_component_name,
 )
 from .device import project_payload_device_info
 from .platform_evidence import component_has_climate_evidence
@@ -298,18 +299,12 @@ def _scoped_projection_name(
         return projection_name(None, label)
     channel = channel_name_label(index=None, component=component, localizer=localizer)
     if channel is None and component is not None:
-        channel = _component_instance_label(component) or component_display_label(component, localizer=localizer)
+        channel = yeelight_component_name(
+            component, localizer=localizer
+        ) or component_display_label(component, localizer=localizer)
     if channel and label:
         return f"{channel} {label}"
     return label or channel
-
-
-def _component_instance_label(component: ComponentInstanceModel) -> str | None:
-    """Return the component's explicit runtime label before type-level fallbacks."""
-    for value in (component.name, component.desc):
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-    return None
 
 
 def _log_sensor_missing_evidence(

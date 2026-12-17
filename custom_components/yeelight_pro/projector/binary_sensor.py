@@ -30,6 +30,7 @@ from .common import (
     payload_available,
     product_component,
     schema_backed_component_available,
+    yeelight_component_name,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -277,9 +278,8 @@ def _scoped_projection_name(
         return _projection_name(None, label)
     channel = channel_name_label(index=None, component=component, localizer=localizer)
     if channel is None and component is not None:
-        channel = next(
-            (value.strip() for value in (component.name, component.desc) if isinstance(value, str) and value.strip()),
-            None,
+        channel = yeelight_component_name(
+            component, localizer=localizer
         ) or component_display_label(component, localizer=localizer)
     if channel and label:
         return f"{channel} {label}"

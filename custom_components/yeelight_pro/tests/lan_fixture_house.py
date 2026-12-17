@@ -47,6 +47,9 @@ FIXTURE_NODES: tuple[dict[str, Any], ...] = (
     {"id": 25, "nt": 2, "type": 128, "pid": 1509378},
     {"id": 26, "nt": 2, "type": 6, "pid": 1443840},
     {"id": 27, "nt": 2, "type": 4242},
+    {"id": 28, "nt": 2, "type": 132, "pid": 8653058},
+    {"id": 29, "nt": 2, "type": 128, "pid": 17000005},
+    {"id": 30, "nt": 2, "type": 4, "pid": 17000013},
 )
 USER_TYPED_NAMES = frozenset(str(node["n"]) for node in FIXTURE_NODES if "n" in node)
 FIXTURE_DEVICE_COUNT = sum(1 for node in FIXTURE_NODES if node["nt"] == 2)

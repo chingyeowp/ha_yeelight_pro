@@ -16,8 +16,13 @@ from ..event_identity import (
 )
 from ..identity import payload_entity_unique_id_prefix
 from ..localization import Localizer
-from ..utils import matches_category, to_bool, to_category, to_str
-from .common import component_index, humanize_component_id, schema_backed_component_available
+from ..utils import matches_category, to_bool, to_category
+from .common import (
+    component_index,
+    humanize_component_id,
+    schema_backed_component_available,
+    yeelight_component_name,
+)
 from .device import project_payload_device_info
 from .event_identity_helpers import (
     category_key as _category_key,
@@ -87,10 +92,10 @@ def event_name(
     if total <= 1:
         return None
 
-    desc = to_str(component.desc)
+    desc = yeelight_component_name(component, localizer=localizer, fields=("desc",))
     if desc:
         return desc.removesuffix("组件")
-    return humanize_component_id(component.component_id)
+    return humanize_component_id(component.component_id, localizer=localizer)
 
 
 def event_device_class(
