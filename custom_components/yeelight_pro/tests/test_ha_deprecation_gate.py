@@ -107,6 +107,10 @@ def _load_matcher(monkeypatch: pytest.MonkeyPatch) -> Callable[[str], bool]:
     [
         "Detected that custom integration 'yeelight_pro' accesses `DeviceEntry.config_entries`",
         "Detected code that calls `DeviceInfo.get`, which is deprecated",
+        "Detected code that has an update listener and should use it for scheduling a reload. "
+        "This will stop working in Home Assistant 2026.12.0, please report this issue",
+        "Detected code that passes a non-string value of type int as sw_version to the "
+        "device registry. This will stop working in Home Assistant 2026.12.0",
         "The deprecated alias UNDEFINED was used from yeelight_pro",
         "custom_components.yeelight_pro.climate::YeelightProClimate provides the deprecated current_temperature",
     ],
@@ -122,6 +126,8 @@ def test_matcher_accepts_ha_report_shapes(
     "message",
     [
         "Detected that custom integration 'other' calls X, which is deprecated",
+        "Detected that custom integration 'other' calls X. "
+        "This will stop working in Home Assistant 2026.12.0",
         "Failed to fetch rooms: timeout",
     ],
 )

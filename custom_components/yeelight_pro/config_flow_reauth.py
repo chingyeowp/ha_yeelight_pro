@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Protocol, cast
 
 from .config_flow_compat import ConfigFlowResult
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 
 from .config_flow_account import account_identity
@@ -203,13 +204,16 @@ def _update_entry_and_abort(
     entry: Any,
     new_data: dict[str, Any],
 ) -> ConfigFlowResult:
-    """Store new credentials, reload only if data changed, and abort the flow.
+    """Store new credentials, reload when needed, and abort the flow.
 
     The reload is scheduled explicitly: reauth usually starts after setup failed
     with an auth error, when no update listener exists yet, and the listener
-    ignores token-only changes anyway.
+    ignores token-only changes anyway. An entry that is not loaded is reloaded
+    even when the credentials are unchanged, so re-entering a token that works
+    again brings the integration back.
     """
-    if flow.hass.config_entries.async_update_entry(entry, data=new_data):
+    changed = flow.hass.config_entries.async_update_entry(entry, data=new_data)
+    if changed or entry.state is not ConfigEntryState.LOADED:
         flow.hass.config_entries.async_schedule_reload(entry.entry_id)
     return flow.async_abort(reason="reauth_successful")
 

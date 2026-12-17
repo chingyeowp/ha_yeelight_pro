@@ -28,10 +28,12 @@ def is_integration_deprecation_report(message: str) -> bool:
     """Return whether a log message is an HA deprecation report about this integration."""
     if f"custom integration '{_INTEGRATION}'" in message:
         return True
-    lowered = message.lower()
-    if message.startswith("Detected code that") and "deprecated" in lowered:
+    # Tests do not load the integration as a custom integration, so HA often
+    # cannot attribute a report and logs it anonymously, with or without the
+    # word "deprecated"; in this suite that code is the integration's.
+    if message.startswith("Detected code that"):
         return True
-    return _INTEGRATION in message and "deprecat" in lowered
+    return _INTEGRATION in message and "deprecat" in message.lower()
 
 
 class DeprecationReportCollector(logging.Handler):

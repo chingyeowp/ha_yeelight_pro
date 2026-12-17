@@ -4,8 +4,15 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+from unittest.mock import patch
+
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import (
+    area_registry as ar,
+    device_registry as dr,
+    floor_registry as fr,
+    label_registry as lr,
+)
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.yeelight_pro.const import DOMAIN
@@ -126,3 +133,53 @@ def test_device_config_entry_ids_reads_older_multi_entry_devices() -> None:
     device = SimpleNamespace(config_entries={"entry-1", "entry-2"})
 
     assert device_config_entry_ids(device) == frozenset({"entry-1", "entry-2"})
+
+
+def _floor_coordinator() -> DeviceRegistryCoordinator:
+    """Return a coordinator whose cloud areas put the living room on the first floor."""
+    coordinator = DeviceRegistryCoordinator({
+        "light-1": device_payload(identifier="light-1", suggested_area="客厅")
+    })
+    coordinator.areas = [
+        {"id": 17, "level": 1, "name": "一楼", "desc": "首层", "roomIds": [11, 12]},
+        {"id": 18, "level": 2, "parentId": 17, "name": "会客区", "roomIds": [12]},
+    ]
+    coordinator.rooms = [{"id": 11, "name": "书房"}, {"id": 12, "name": "客厅"}]
+    return coordinator
+
+
+async def test_existing_floor_gets_cloud_level_and_keeps_user_aliases(
+    hass: HomeAssistant,
+) -> None:
+    """An existing floor takes the cloud level, adds the cloud alias, and a repeat sync writes nothing."""
+    entry = _entry(hass)
+    floor_registry = fr.async_get(hass)
+    floor = floor_registry.async_create("一楼", aliases={"用户别名"}, level=5)
+    coordinator = _floor_coordinator()
+
+    await async_sync_gateway_devices(hass, entry, coordinator)
+
+    updated = floor_registry.async_get_floor(floor.floor_id)
+    assert updated is not None
+    assert updated.level == 1
+    assert updated.aliases == {"用户别名", "首层"}
+    with patch.object(floor_registry, "async_update", wraps=floor_registry.async_update) as update:
+        await async_sync_gateway_devices(hass, entry, coordinator)
+    update.assert_not_called()
+
+
+async def test_area_keeps_user_labels_when_cloud_labels_are_added(
+    hass: HomeAssistant,
+) -> None:
+    """Cloud area labels are added next to labels the user already put on the area."""
+    entry = _entry(hass)
+    user_label = lr.async_get(hass).async_create("我的标签")
+    ar.async_get(hass).async_create("客厅", labels={user_label.label_id})
+
+    await async_sync_gateway_devices(hass, entry, _floor_coordinator())
+
+    area = ar.async_get(hass).async_get_area_by_name("客厅")
+    cloud_label = lr.async_get(hass).async_get_label_by_name("会客区")
+    assert area is not None
+    assert cloud_label is not None
+    assert area.labels == {user_label.label_id, cloud_label.label_id}

@@ -213,7 +213,7 @@ async def test_reauth_with_changed_credentials_updates_and_reloads(
 async def test_reauth_with_unchanged_credentials_aborts_without_reload(
     hass: HomeAssistant,
 ) -> None:
-    """Re-entering the stored token aborts successfully without scheduling a reload."""
+    """Re-entering the stored token on a loaded entry aborts without scheduling a reload."""
     entry = _private_entry(ConfigEntryState.LOADED)
     entry.add_to_hass(hass)
 
@@ -223,3 +223,18 @@ async def test_reauth_with_unchanged_credentials_aborts_without_reload(
     assert result["reason"] == "reauth_successful"
     assert entry.data["access_token"] == "old-token"
     schedule_reload.assert_not_called()
+
+
+async def test_reauth_with_unchanged_credentials_reloads_a_failed_entry(
+    hass: HomeAssistant,
+) -> None:
+    """Re-entering the stored token on an entry that failed setup reloads it."""
+    entry = _private_entry(ConfigEntryState.SETUP_ERROR)
+    entry.add_to_hass(hass)
+
+    result, schedule_reload = await _run_private_reauth(hass, entry, "old-token")
+
+    assert result["type"] == FlowResultType.ABORT
+    assert result["reason"] == "reauth_successful"
+    assert entry.data["access_token"] == "old-token"
+    schedule_reload.assert_called_once_with(entry.entry_id)
