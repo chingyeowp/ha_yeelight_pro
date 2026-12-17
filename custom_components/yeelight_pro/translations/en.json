@@ -224,13 +224,27 @@
   "entity": {
     "select": {
       "active_room": {
-        "name": "Active room"
+        "name": "Active room",
+        "state": {
+          "no_options_available": "No options available"
+        }
       },
       "active_group": {
-        "name": "Active group"
+        "name": "Active group",
+        "state": {
+          "no_options_available": "No options available"
+        }
       },
       "active_scene": {
-        "name": "Active scene"
+        "name": "Active scene",
+        "state": {
+          "no_options_available": "No options available"
+        }
+      },
+      "device_property": {
+        "state": {
+          "no_options_available": "No options available"
+        }
       },
       "property_bhm": {
         "state": {
@@ -238,26 +252,30 @@
           "2": "Defog",
           "3": "Quick defog",
           "4": "Rapid heat",
-          "5": "Other"
+          "5": "Other",
+          "no_options_available": "No options available"
         }
       },
       "property_bp": {
         "state": {
           "0": "Previous state",
           "1": "On",
-          "2": "Off"
+          "2": "Off",
+          "no_options_available": "No options available"
         }
       },
       "property_dim_curve": {
         "state": {
           "0": "Logarithmic",
-          "1": "Linear"
+          "1": "Linear",
+          "no_options_available": "No options available"
         }
       },
       "property_dpt": {
         "state": {
           "1": "Default",
-          "2": "Brightness"
+          "2": "Brightness",
+          "no_options_available": "No options available"
         }
       },
       "property_fa": {
@@ -265,7 +283,8 @@
           "0": "Off",
           "1": "Low",
           "2": "Medium",
-          "3": "High"
+          "3": "High",
+          "no_options_available": "No options available"
         }
       },
       "property_he": {
@@ -273,26 +292,30 @@
           "0": "Off",
           "1": "Low",
           "2": "Medium",
-          "3": "High"
+          "3": "High",
+          "no_options_available": "No options available"
         }
       },
       "property_open_type": {
         "state": {
           "0": "Left",
           "1": "Right",
-          "2": "Center"
+          "2": "Center",
+          "no_options_available": "No options available"
         }
       },
       "property_rd": {
         "state": {
           "0": "Forward",
-          "1": "Reverse"
+          "1": "Reverse",
+          "no_options_available": "No options available"
         }
       },
       "property_rrd": {
         "state": {
           "0": "Forward",
-          "1": "Reverse"
+          "1": "Reverse",
+          "no_options_available": "No options available"
         }
       },
       "property_rst": {
@@ -300,19 +323,22 @@
           "0": "Under 4 m²",
           "1": "4–6 m²",
           "2": "6–8 m²",
-          "3": "Over 8 m²"
+          "3": "Over 8 m²",
+          "no_options_available": "No options available"
         }
       },
       "property_slisaon": {
         "state": {
           "0": "Off",
-          "1": "On"
+          "1": "On",
+          "no_options_available": "No options available"
         }
       },
       "property_ss": {
         "state": {
           "0": "Fixed angle",
-          "1": "Swing"
+          "1": "Swing",
+          "no_options_available": "No options available"
         }
       },
       "property_ve": {
@@ -320,7 +346,8 @@
           "0": "Off",
           "1": "Low",
           "2": "Medium",
-          "3": "High"
+          "3": "High",
+          "no_options_available": "No options available"
         }
       }
     }
@@ -454,6 +481,9 @@
     },
     "select_unknown_device_option": {
       "message": "Unknown device option"
+    },
+    "select_no_options": {
+      "message": "There are no options to select"
     }
   },
   "common": {
@@ -533,6 +563,7 @@
     "placeholder_device": "Yeelight Pro device",
     "placeholder_fan_speed": "Speed {value}",
     "placeholder_group": "Group {id}",
+    "placeholder_option": "Option {value}",
     "placeholder_product_model": "{category} (product {product_id})",
     "placeholder_scene": "Scene {id}",
     "placeholder_scene_action": "Scene {id}",

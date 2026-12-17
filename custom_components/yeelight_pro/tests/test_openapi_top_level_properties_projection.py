@@ -109,10 +109,10 @@ def test_top_level_registry_value_list_projects_select_without_product_schema() 
     assert ("light", "light", None) in candidates
     assert ("select", "light_bp_select", "config") in candidates
     assert ("number", "light_dd_number", "config") in candidates
-    assert [(item.value, item.label) for item in selects["bp"].options] == [
-        ("0", "断电前状态"),
-        ("1", "开启"),
-        ("2", "关闭"),
+    assert [(item.option, item.value) for item in selects["bp"].options] == [
+        ("0", "0"),
+        ("1", "1"),
+        ("2", "2"),
     ]
     assert numbers["dd"].native_range.min == 0
     assert numbers["dd"].native_range.max == 10000

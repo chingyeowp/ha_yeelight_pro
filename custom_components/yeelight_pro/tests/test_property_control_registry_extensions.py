@@ -70,17 +70,17 @@ def test_temp_control_registry_properties_split_into_selects_and_numbers() -> No
     numbers = {item.prop_id: item for item in project_number_controls(payload, domain=DOMAIN, localizer=CHINESE_LOCALIZER)}
 
     assert set(selects) == {"bhm", "ve", "fa", "he"}
-    assert [(item.value, item.label) for item in selects["bhm"].options] == [
-        ("1", "干燥"),
-        ("2", "除雾"),
-        ("3", "快速除雾"),
-        ("4", "极速加热"),
+    assert [(item.option, item.value) for item in selects["bhm"].options] == [
+        ("1", "1"),
+        ("2", "2"),
+        ("3", "3"),
+        ("4", "4"),
     ]
-    assert [(item.value, item.label) for item in selects["ve"].options] == [
-        ("0", "关闭"),
-        ("1", "低档"),
-        ("2", "中档"),
-        ("3", "高档"),
+    assert [(item.option, item.value) for item in selects["ve"].options] == [
+        ("0", "0"),
+        ("1", "1"),
+        ("2", "2"),
+        ("3", "3"),
     ]
     assert selects["bhm"].entity_category is None
     assert numbers["do"].native_range.min == 1
@@ -105,11 +105,11 @@ def test_bath_heat_mode_excludes_read_only_other_mode_from_write_options() -> No
     )
 
     assert select.value == "5"
-    assert [(item.value, item.label) for item in select.options] == [
-        ("1", "干燥"),
-        ("2", "除雾"),
-        ("3", "快速除雾"),
-        ("4", "极速加热"),
+    assert [(item.option, item.value) for item in select.options] == [
+        ("1", "1"),
+        ("2", "2"),
+        ("3", "3"),
+        ("4", "4"),
     ]
 
 
@@ -132,14 +132,14 @@ def test_light_registry_config_properties_project_controls() -> None:
     assert numbers["dd"].native_range.max == 10000
     assert numbers["angle"].entity_category == "config"
     assert numbers["dd"].entity_category == "config"
-    assert [(item.value, item.label) for item in selects["slisaon"].options] == [
-        ("0", "关闭"),
-        ("1", "开启"),
+    assert [(item.option, item.value) for item in selects["slisaon"].options] == [
+        ("0", "0"),
+        ("1", "1"),
     ]
-    assert [(item.value, item.label) for item in selects["bp"].options] == [
-        ("0", "断电前状态"),
-        ("1", "开启"),
-        ("2", "关闭"),
+    assert [(item.option, item.value) for item in selects["bp"].options] == [
+        ("0", "0"),
+        ("1", "1"),
+        ("2", "2"),
     ]
     assert {item.entity_category for item in selects.values()} == {"config"}
 
@@ -165,9 +165,9 @@ def test_curtain_and_zebra_blind_registry_properties_project_controls() -> None:
     assert numbers["rg"].native_range.max == 10
     assert numbers["run_speed"].native_range.max == 100
     assert set(selects) == {"open_type", "rrd"}
-    assert [(item.value, item.label) for item in selects["rrd"].options] == [
-        ("0", "正向"),
-        ("1", "反向"),
+    assert [(item.option, item.value) for item in selects["rrd"].options] == [
+        ("0", "0"),
+        ("1", "1"),
     ]
     assert {item.entity_category for item in selects.values()} == {"config"}
 

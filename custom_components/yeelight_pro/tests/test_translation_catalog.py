@@ -133,6 +133,33 @@ def test_every_catalog_option_code_has_a_state_name(language: str) -> None:
     assert missing == []
 
 
+def _select_translation_keys() -> list[str]:
+    """Return every select translation key, each of which can show the empty state."""
+    return [
+        "active_room",
+        "active_group",
+        "active_scene",
+        "device_property",
+        *(property_key(spec.prop) for spec in iot_registry().properties if spec.value_list),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("language", "text"),
+    [("en", "No options available"), ("zh-Hans", "无可用选项")],
+)
+def test_every_select_names_its_empty_state(language: str, text: str) -> None:
+    """The empty-state code shows as text in the user's language on every select."""
+    selects = _translations(language).get("entity", {}).get("select", {})
+
+    names = {
+        key: selects.get(key, {}).get("state", {}).get("no_options_available")
+        for key in _select_translation_keys()
+    }
+
+    assert names == dict.fromkeys(_select_translation_keys(), text)
+
+
 def test_common_labels_keep_the_same_placeholders_in_both_languages() -> None:
     """Home Assistant drops a translation whose placeholders differ from English."""
     english = _translations("en")["common"]

@@ -43,6 +43,7 @@ EXPECTED_ERRORS: dict[str, tuple[set[str], str | None]] = {
     "select_unknown_group_option": (set(), "未知灯组选项"),
     "select_unknown_scene_option": (set(), "未知场景选项"),
     "select_unknown_device_option": (set(), "未知设备选项"),
+    "select_no_options": (set(), "没有可选择的选项"),
 }
 # 面向用户的 Home Assistant 异常；ConnectionError 等内置异常只在 config flow 内部映射为错误码。
 HA_ERROR_NAMES = {"HomeAssistantError", "ServiceValidationError"}

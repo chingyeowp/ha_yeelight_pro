@@ -34,6 +34,11 @@ GENERIC_COMPONENT_LABELS = frozenset({
     "继电器开关",
 })
 ASCII_WORD_RE = re.compile(r"[A-Za-z]{2,}")
+# Readable label of a select code the translation files do not name.
+UNCATALOGUED_OPTION_KEY = "placeholder_option"
+# Translation key of selects whose choices the catalog does not list; it only
+# names the empty state.
+UNCATALOGUED_SELECT_KEY = "device_property"
 
 
 def control_name(
@@ -79,25 +84,56 @@ def select_options(
     *,
     localizer: Localizer,
 ) -> list[Any]:
-    """Return unique select options using the provided projection option class.
+    """Return one option per Yeelight code, using the projection option class.
 
-    An option without Yeelight's own label uses the catalog's option name.
+    A code the translation files name is stored as the code itself, so Home
+    Assistant shows it in each user's profile language. Any other code is
+    stored as a readable label in the system language: Yeelight's own label on
+    Chinese systems, and a label built from the code otherwise.
     """
+    translated = {
+        code
+        for item in items
+        if (code := to_str(item.code)) and localizer.get(option_key(prop_id, code))
+    }
+    taken = set(translated)
+    seen_codes: set[str] = set()
     options: list[Any] = []
-    seen_labels: set[str] = set()
     for item in items:
-        if not item.code:
+        code = to_str(item.code)
+        if code is None or code in seen_codes:
             continue
-        label = (
-            to_str(item.desc)
-            or localizer.get(option_key(prop_id, item.code))
-            or item.code
+        seen_codes.add(code)
+        option = code if code in translated else _readable_option(
+            code, to_str(item.desc), taken, localizer
         )
-        if label in seen_labels:
-            label = f"{label} ({item.code})"
-        seen_labels.add(label)
-        options.append(option_cls(value=item.code, label=label))
+        taken.add(option)
+        options.append(option_cls(option=option, value=item.code))
     return options
+
+
+def select_translation_key(prop_id: str) -> str:
+    """Return a select's translation key: its own when the catalog lists choices."""
+    spec = property_spec(prop_id)
+    if spec is not None and spec.value_list:
+        return property_key(prop_id)
+    return UNCATALOGUED_SELECT_KEY
+
+
+def _readable_option(
+    code: str,
+    yeelight_label: str | None,
+    taken: set[str],
+    localizer: Localizer,
+) -> str:
+    """Return a code's readable label, made unique among the select's options."""
+    label = localizer.label(
+        UNCATALOGUED_OPTION_KEY,
+        identifier=code,
+        source_text=yeelight_label,
+        value=code,
+    )
+    return f"{label} ({code})" if label in taken else label
 
 
 def _component_label(
@@ -188,4 +224,9 @@ def _normalize_label(value: Any) -> str:
     return "".join((text or "").split())
 
 
-__all__ = ("control_name", "property_label", "select_options")
+__all__ = (
+    "control_name",
+    "property_label",
+    "select_options",
+    "select_translation_key",
+)

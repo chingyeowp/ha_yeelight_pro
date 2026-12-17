@@ -253,8 +253,8 @@ def test_lan_single_ac_controller_projects_mode_and_fan_controls() -> None:
     ]
     assert climate.mode_key == "acm"
     assert climate.fan_mode_key == "acf"
-    assert climate.fan_mode == "低"
-    assert climate.fan_modes == ["高", "中", "低"]
+    assert climate.fan_mode == "low"
+    assert climate.fan_modes == ["high", "medium", "low"]
     assert climate.supported_features & (
         ClimateEntityFeature.TARGET_TEMPERATURE | ClimateEntityFeature.FAN_MODE
     )
@@ -304,7 +304,7 @@ def test_lan_multi_ac_gateway_projects_indexed_climate_channels() -> None:
         "2-actt",
     ]
     assert [item.fan_mode_key for item in climates] == ["1-acf", "2-acf"]
-    assert [item.fan_mode for item in climates] == ["低", "低"]
+    assert [item.fan_mode for item in climates] == ["low", "low"]
     assert [item.component_id for item in candidates] == [
         "air_conditioner_1",
         "air_conditioner_2",

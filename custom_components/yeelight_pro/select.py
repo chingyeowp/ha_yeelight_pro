@@ -18,7 +18,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import DOMAIN
 from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
-from .device_select import iter_device_select_entities
+from .device_select import EMPTY_OPTION, iter_device_select_entities
 from .dynamic_entities import async_track_dynamic_entities
 from .entity_errors import raise_service_error, translated_error
 from .house_metadata import house_device_info
@@ -32,9 +32,6 @@ _LOGGER = logging.getLogger(__name__)
 ICON_ROOM = "mdi:floor-plan"
 ICON_GROUP = "mdi:lightbulb-group"
 ICON_SCENE = "mdi:palette"
-
-# 空选项占位
-EMPTY_OPTION = "无可用选项"
 
 
 async def async_setup_entry(
@@ -148,7 +145,7 @@ class YeelightProRoomSelect(CoordinatorEntity[YeelightProCoordinator], SelectEnt
     async def async_select_option(self, option: str) -> None:
         """选择房间."""
         if option == EMPTY_OPTION:
-            return
+            raise translated_error("select_no_options")
         _, name_to_id = _extract_options(self.coordinator.rooms)
         if option not in name_to_id:
             raise translated_error("select_unknown_room_option")
@@ -202,7 +199,7 @@ class YeelightProGroupSelect(CoordinatorEntity[YeelightProCoordinator], SelectEn
     async def async_select_option(self, option: str) -> None:
         """选择灯组."""
         if option == EMPTY_OPTION:
-            return
+            raise translated_error("select_no_options")
         _, name_to_id = _extract_options(self.coordinator.groups)
         if option not in name_to_id:
             raise translated_error("select_unknown_group_option")
@@ -255,7 +252,7 @@ class YeelightProSceneSelect(CoordinatorEntity[YeelightProCoordinator], SelectEn
     async def async_select_option(self, option: str) -> None:
         """选择并执行场景."""
         if option == EMPTY_OPTION:
-            return
+            raise translated_error("select_no_options")
         _, name_to_id = _extract_scene_options(
             self.coordinator.scenes, localizer=self.coordinator.localizer
         )

@@ -79,7 +79,7 @@ def test_multi_climate_components_project_multiple_climates() -> None:
     ]
     assert [item.target_temperature for item in projections] == [26, 20]
     assert [item.hvac_mode for item in projections] == [HVACMode.COOL, HVACMode.OFF]
-    assert [item.fan_mode for item in projections] == ["低", "中"]
+    assert [item.fan_mode for item in projections] == ["low", "medium"]
     assert all(
         item.supported_features
         & (ClimateEntityFeature.TARGET_TEMPERATURE | ClimateEntityFeature.FAN_MODE)
@@ -149,7 +149,7 @@ async def test_multi_climate_entity_uses_component_control_key(mock_coordinator)
 
     await climate.async_set_temperature(temperature=23)
     await climate.async_set_hvac_mode(HVACMode.HEAT)
-    await climate.async_set_fan_mode("中")
+    await climate.async_set_fan_mode("medium")
 
     assert mock_coordinator.async_control_device.await_args_list[0].args == (
         "climate-dual-1",

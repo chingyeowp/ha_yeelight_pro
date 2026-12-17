@@ -17,8 +17,10 @@ Where each entry's text comes from:
 
 The script owns the ``property_*`` keys of ``common`` and the
 ``entity.select.property_*`` option states: it adds catalog entries and drops
-entries the catalog no longer lists. Every other entry is kept. Rerunning it
-reproduces the same files, and ``strings.json`` always equals ``en.json``.
+entries the catalog no longer lists. It also copies the empty-state name from
+``entity.select.device_property`` to every other select, since any select can
+show that state. Every other entry is kept. Rerunning it reproduces the same
+files, and ``strings.json`` always equals ``en.json``.
 """
 
 from __future__ import annotations
@@ -47,6 +49,10 @@ TRANSLATIONS = COMPONENT_ROOT / "translations"
 IOT_DOCS = ROOT / "docs" / "iot"
 PROPERTY_CSVS = ("基础组件_属性.csv", "基础信息_属性.csv")
 PROPERTY_PREFIX = "property_"
+# Stored option of a select with no choices, and the hand-kept select entry
+# whose name for it every select shares.
+EMPTY_STATE = "no_options_available"
+EMPTY_STATE_SOURCE = "device_property"
 # Home Assistant's rule for entity state translation keys.
 STATE_KEY = re.compile(r"^(?!.+[_-]{2})(?![_-])[a-z0-9-_]+(?<![_-])$")
 _PLACEHOLDER = re.compile(r"{[^{}]+}")
@@ -126,7 +132,21 @@ def _build_states(
             en[key]["state"][code] = en_states.get(code) or f"Option {code}"
             if code not in en_states:
                 drafted.append(f"entity.select.{key}.state.{code}")
+    _share_empty_state(en, "en")
+    _share_empty_state(zh, "zh-Hans")
     return en, zh
+
+
+def _share_empty_state(selects: dict[str, Any], language: str) -> None:
+    """Give every select the empty-state name its source entry holds."""
+    text = selects.get(EMPTY_STATE_SOURCE, {}).get("state", {}).get(EMPTY_STATE)
+    if not text:
+        raise SystemExit(
+            f"no {language} text for entity.select.{EMPTY_STATE_SOURCE}"
+            f".state.{EMPTY_STATE}; add it to the translation file"
+        )
+    for entry in selects.values():
+        entry.setdefault("state", {})[EMPTY_STATE] = text
 
 
 def csv_property_labels() -> dict[str, str]:

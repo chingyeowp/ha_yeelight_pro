@@ -8,7 +8,6 @@ from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.yeelight_pro.identity import entry_identity_scope, scoped_house_identifier
 from custom_components.yeelight_pro.select import (
-    EMPTY_OPTION,
     YeelightProGroupSelect,
     YeelightProRoomSelect,
     YeelightProSceneSelect,
@@ -16,6 +15,7 @@ from custom_components.yeelight_pro.select import (
 
 
 SENSITIVE_OPTION = "secret-token https://api.yeelight.com 房间 12345"
+NO_OPTIONS = "no_options_available"
 
 
 def _disable_state_write(entity) -> None:
@@ -65,7 +65,7 @@ async def test_room_select_uses_latest_coordinator_rooms(mock_coordinator) -> No
     assert select.current_option == "书房"
 
     mock_coordinator.rooms = []
-    assert select.options == [EMPTY_OPTION]
+    assert select.options == [NO_OPTIONS]
     assert select.current_option is None
 
 
@@ -111,7 +111,7 @@ async def test_group_select_uses_latest_coordinator_groups(mock_coordinator) -> 
     assert select.current_option == "地下室灯组"
 
     mock_coordinator.groups = []
-    assert select.options == [EMPTY_OPTION]
+    assert select.options == [NO_OPTIONS]
     assert select.current_option is None
 
 
@@ -159,7 +159,7 @@ async def test_scene_select_uses_latest_coordinator_scenes(mock_coordinator) -> 
     assert select.current_option == "观影"
 
     mock_coordinator.scenes = []
-    assert select.options == [EMPTY_OPTION]
+    assert select.options == [NO_OPTIONS]
     assert select.current_option is None
 
 
@@ -178,4 +178,31 @@ async def test_scene_select_rejects_unknown_option_without_echoing_input(
         await select.async_select_option(SENSITIVE_OPTION)
 
     _assert_input_not_echoed(exc_info.value, expected="select_unknown_scene_option")
+    mock_coordinator.async_execute_scene.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("select_cls", "attribute"),
+    [
+        (YeelightProRoomSelect, "rooms"),
+        (YeelightProGroupSelect, "groups"),
+        (YeelightProSceneSelect, "scenes"),
+    ],
+)
+async def test_selecting_the_empty_state_reports_no_options(
+    mock_coordinator, select_cls, attribute: str
+) -> None:
+    """Selecting the empty-state option fails with the translated no-options error."""
+    setattr(mock_coordinator, attribute, [])
+    select = select_cls(mock_coordinator, [])
+    _disable_state_write(select)
+
+    assert select.options == [NO_OPTIONS]
+    with pytest.raises(HomeAssistantError) as exc_info:
+        await select.async_select_option(NO_OPTIONS)
+
+    assert exc_info.value.translation_domain == "yeelight_pro"
+    assert exc_info.value.translation_key == "select_no_options"
+    assert select.current_option is None
     mock_coordinator.async_execute_scene.assert_not_awaited()

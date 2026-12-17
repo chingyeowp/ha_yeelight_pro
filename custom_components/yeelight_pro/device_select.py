@@ -18,7 +18,8 @@ from .projector.property_controls import (
     project_select_controls,
 )
 
-EMPTY_OPTION = "无可用选项"
+# Stored option of a select with no choices; the translation files name it.
+EMPTY_OPTION = "no_options_available"
 
 
 def iter_device_select_entities(
@@ -63,6 +64,8 @@ class YeelightProDeviceSelect(CoordinatorEntity[YeelightProCoordinator], SelectE
             if projection is not None
             else device_entity_unique_id(coordinator, device_id, component_id)
         )
+        if projection is not None:
+            self._attr_translation_key = projection.translation_key
 
     @property
     def _projection(self) -> HASelectControlProjection | None:
@@ -117,32 +120,32 @@ class YeelightProDeviceSelect(CoordinatorEntity[YeelightProCoordinator], SelectE
 
     @property
     def options(self) -> list[str]:
-        """返回可选枚举标签."""
+        """返回可选枚举选项."""
         projection = self._projection
         if projection is None:
             return [EMPTY_OPTION]
-        return [item.label for item in projection.options] or [EMPTY_OPTION]
+        return [item.option for item in projection.options] or [EMPTY_OPTION]
 
     @property
     def current_option(self) -> str | None:
-        """返回当前枚举标签."""
+        """返回当前枚举选项."""
         projection = self._projection
         if projection is None:
             return None
         for option in projection.options:
             if str(option.value) == str(projection.value):
-                return option.label
+                return option.option
         return None
 
     async def async_select_option(self, option: str) -> None:
         """设置设备级枚举属性."""
         if option == EMPTY_OPTION:
-            return
+            raise translated_error("select_no_options")
         projection = self._projection
         if projection is None:
             raise translated_error("select_projection_unavailable")
 
-        option_map = {item.label: item.value for item in projection.options}
+        option_map = {item.option: item.value for item in projection.options}
         if option not in option_map:
             raise translated_error("select_unknown_device_option")
         try:
@@ -155,6 +158,7 @@ class YeelightProDeviceSelect(CoordinatorEntity[YeelightProCoordinator], SelectE
 
 
 __all__ = [
+    "EMPTY_OPTION",
     "YeelightProDeviceSelect",
     "iter_device_select_entities",
 ]

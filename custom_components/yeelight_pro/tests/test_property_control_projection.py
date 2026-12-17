@@ -181,10 +181,11 @@ def test_writable_value_list_projects_device_select_control() -> None:
     assert projection.unique_id == "yeelight_pro_curtain-1_curtain_1_rd_select"
     assert projection.component_id == "curtain_1_rd_select"
     assert projection.name == "窗帘 电机方向"
-    assert [(item.value, item.label) for item in projection.options] == [
-        ("0", "正向"),
-        ("1", "反向"),
+    assert [(item.option, item.value) for item in projection.options] == [
+        ("0", "0"),
+        ("1", "1"),
     ]
+    assert projection.translation_key == "property_rd"
     assert projection.value == "0"
     assert projection.control_key == "1-rd"
     assert projection.entity_category == "config"
@@ -205,9 +206,9 @@ def test_reverse_direction_uses_registry_options_when_schema_list_is_missing() -
     assert len(projections) == 1
     projection = projections[0]
     assert projection.component_id == "curtain_1_rd_select"
-    assert [(item.value, item.label) for item in projection.options] == [
-        ("0", "正向"),
-        ("1", "反向"),
+    assert [(item.option, item.value) for item in projection.options] == [
+        ("0", "0"),
+        ("1", "1"),
     ]
     assert projection.value == "0"
     assert projection.control_key == "1-rd"

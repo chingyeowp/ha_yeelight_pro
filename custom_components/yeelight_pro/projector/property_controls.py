@@ -37,17 +37,21 @@ from .property_control_common import (
     switch_icon,
     writable_control_value_list,
 )
-from .property_control_names import control_name, select_options
+from .property_control_names import (
+    control_name,
+    select_options,
+    select_translation_key,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
 class HASelectOption:
-    """One user-facing select option mapped to the raw Yeelight code."""
+    """One stored Home Assistant select option and the raw Yeelight code it sends."""
 
+    option: str
     value: Any
-    label: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,6 +88,7 @@ class HASelectControlProjection:
     options: tuple[HASelectOption, ...]
     control_key: str
     device_info: DeviceInfo | None
+    translation_key: str
     icon: str | None = None
     entity_category: str | None = None
 
@@ -287,6 +292,7 @@ def _project_select(
         options=options,
         control_key=control_key(instance, component.component_id, prop.prop_id),
         device_info=project_payload_device_info(device_payload, instance),
+        translation_key=select_translation_key(prop.prop_id),
         icon=select_icon(prop),
         entity_category=entity_category_for_property(prop.prop_id),
     )

@@ -224,13 +224,27 @@
   "entity": {
     "select": {
       "active_room": {
-        "name": "当前房间"
+        "name": "当前房间",
+        "state": {
+          "no_options_available": "无可用选项"
+        }
       },
       "active_group": {
-        "name": "当前灯组"
+        "name": "当前灯组",
+        "state": {
+          "no_options_available": "无可用选项"
+        }
       },
       "active_scene": {
-        "name": "当前场景"
+        "name": "当前场景",
+        "state": {
+          "no_options_available": "无可用选项"
+        }
+      },
+      "device_property": {
+        "state": {
+          "no_options_available": "无可用选项"
+        }
       },
       "property_bhm": {
         "state": {
@@ -238,26 +252,30 @@
           "2": "除雾",
           "3": "快速除雾",
           "4": "极速加热",
-          "5": "其他模式"
+          "5": "其他模式",
+          "no_options_available": "无可用选项"
         }
       },
       "property_bp": {
         "state": {
           "0": "断电前状态",
           "1": "开启",
-          "2": "关闭"
+          "2": "关闭",
+          "no_options_available": "无可用选项"
         }
       },
       "property_dim_curve": {
         "state": {
           "0": "对数",
-          "1": "线性"
+          "1": "线性",
+          "no_options_available": "无可用选项"
         }
       },
       "property_dpt": {
         "state": {
           "1": "默认模式",
-          "2": "亮度模式"
+          "2": "亮度模式",
+          "no_options_available": "无可用选项"
         }
       },
       "property_fa": {
@@ -265,7 +283,8 @@
           "0": "关闭",
           "1": "低档",
           "2": "中档",
-          "3": "高档"
+          "3": "高档",
+          "no_options_available": "无可用选项"
         }
       },
       "property_he": {
@@ -273,26 +292,30 @@
           "0": "关闭",
           "1": "低档",
           "2": "中档",
-          "3": "高档"
+          "3": "高档",
+          "no_options_available": "无可用选项"
         }
       },
       "property_open_type": {
         "state": {
           "0": "左开",
           "1": "右开",
-          "2": "中开"
+          "2": "中开",
+          "no_options_available": "无可用选项"
         }
       },
       "property_rd": {
         "state": {
           "0": "正向",
-          "1": "反向"
+          "1": "反向",
+          "no_options_available": "无可用选项"
         }
       },
       "property_rrd": {
         "state": {
           "0": "正向",
-          "1": "反向"
+          "1": "反向",
+          "no_options_available": "无可用选项"
         }
       },
       "property_rst": {
@@ -300,19 +323,22 @@
           "0": "小于4平",
           "1": "4-6平",
           "2": "6-8平",
-          "3": "大于8平"
+          "3": "大于8平",
+          "no_options_available": "无可用选项"
         }
       },
       "property_slisaon": {
         "state": {
           "0": "关闭",
-          "1": "开启"
+          "1": "开启",
+          "no_options_available": "无可用选项"
         }
       },
       "property_ss": {
         "state": {
           "0": "固定角度",
-          "1": "循环摆动"
+          "1": "循环摆动",
+          "no_options_available": "无可用选项"
         }
       },
       "property_ve": {
@@ -320,7 +346,8 @@
           "0": "关闭",
           "1": "低档",
           "2": "中档",
-          "3": "高档"
+          "3": "高档",
+          "no_options_available": "无可用选项"
         }
       }
     }
@@ -454,6 +481,9 @@
     },
     "select_unknown_device_option": {
       "message": "未知设备选项"
+    },
+    "select_no_options": {
+      "message": "没有可选择的选项"
     }
   },
   "common": {
@@ -533,6 +563,7 @@
     "placeholder_device": "Yeelight Pro 设备",
     "placeholder_fan_speed": "风速 {value}",
     "placeholder_group": "灯组 {id}",
+    "placeholder_option": "选项 {value}",
     "placeholder_product_model": "{category}（产品 {product_id}）",
     "placeholder_scene": "场景 {id}",
     "placeholder_scene_action": "情景 {id}",

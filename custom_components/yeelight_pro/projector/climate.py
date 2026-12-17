@@ -138,6 +138,7 @@ def _project_legacy_climate(
         ),
         schema_component=None,
         device_info=project_payload_device_info(device_payload),
+        localizer=localizer,
     )
 
 
@@ -212,6 +213,7 @@ def _project_instance_climate(
         current_temperature_key=current_prop,
         schema_component=schema_component,
         device_info=project_payload_device_info(device_payload, instance),
+        localizer=localizer,
     )
 
 
