@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .constants import DOMAIN
+from .i18n_payloads import ha_display_text
 from .options import verify_config_entry_options
 from .platforms import verify_platform_options_alignment
 from .report import VerificationReport
@@ -104,7 +105,12 @@ def verify_storage(
     else:
         report.fact(f"device registry entries: {len(devices)}")
     report.metric("devices", len(devices))
-    verify_device_registry_quality(devices, report, entities=entity_entries)
+    verify_device_registry_quality(
+        devices,
+        report,
+        entities=entity_entries,
+        display=ha_display_text(config_dir),
+    )
 
     counts = _entity_counts(entity_entries)
     entity_total = sum(counts.values())
