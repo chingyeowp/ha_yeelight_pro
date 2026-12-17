@@ -533,6 +533,7 @@
     "placeholder_device": "Yeelight Pro device",
     "placeholder_fan_speed": "Speed {value}",
     "placeholder_group": "Group {id}",
+    "placeholder_product_model": "{category} (product {product_id})",
     "placeholder_scene": "Scene {id}",
     "placeholder_scene_action": "Scene {id}",
     "property_3rd_party_sync_bitmask": "Third-party sync",

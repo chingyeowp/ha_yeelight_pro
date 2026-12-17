@@ -85,7 +85,8 @@ LOCAL_HA_RUNTIME_ADDITIONAL_SOURCE_TOKENS = {
     "custom_components/yeelight_pro/device_display.py": {
         "device_type_label": "friendly picker device type summary",
         "channel_name_label": "friendly sub-entity channel label",
-        "_CATEGORY_LABELS": "category label registry",
+        "_CATEGORY_MODEL_KEYS": "category model key registry",
+        "render_model": "registry model text renderer",
     },
     "custom_components/yeelight_pro/device_channel_semantics.py": {
         "uses_output_channel_label": "input/output channel naming semantics",

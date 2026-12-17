@@ -204,4 +204,4 @@ def _project_fan_name(
     lowered = component.component_id.lower()
     if lowered == "fresh_air":
         return localizer.text("entity_fresh_air")
-    return component_display_label(component)
+    return component_display_label(component, localizer=localizer)

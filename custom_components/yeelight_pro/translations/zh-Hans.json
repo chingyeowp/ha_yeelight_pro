@@ -533,6 +533,7 @@
     "placeholder_device": "Yeelight Pro 设备",
     "placeholder_fan_speed": "风速 {value}",
     "placeholder_group": "灯组 {id}",
+    "placeholder_product_model": "{category}（产品 {product_id}）",
     "placeholder_scene": "场景 {id}",
     "placeholder_scene_action": "情景 {id}",
     "property_3rd_party_sync_bitmask": "同步三方设定",

@@ -148,6 +148,7 @@ def _iter_house_analytics_candidates(
                 house_id,
                 key,
                 name,
+                localizer,
             ),
         )
 
@@ -157,6 +158,7 @@ def _analytics_suggested_object_id(
     house_id: int,
     key: str,
     name: str,
+    localizer: Localizer,
 ) -> str | None:
     """Return the same house-level object-id seed used by analytics entities."""
     return suggested_entity_object_id(
@@ -164,7 +166,8 @@ def _analytics_suggested_object_id(
             _HouseCandidateCoordinator(
                 house_id,
                 getattr(coordinator, "entry_data", None),
-            )
+            ),
+            localizer=localizer,
         ),
         entity_name=name,
         fallback_id=f"house_{house_id}_analytics_{key}",

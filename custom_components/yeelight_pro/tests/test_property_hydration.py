@@ -61,7 +61,7 @@ async def test_hydration_reads_missing_sensor_properties_before_projection() -> 
         ],
         product_schemas={},
     )
-    data, _gateways = DevicePayloadBuilder().build_runtime_payloads(
+    data, _gateways = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).build_runtime_payloads(
         devices=devices,
         gateways=[],
         product_schemas={},
@@ -202,7 +202,7 @@ async def test_hydration_preserves_indexed_property_values_for_subdevice_project
         ],
         product_schemas={901: product_schema},
     )
-    data, _gateways = DevicePayloadBuilder().build_runtime_payloads(
+    data, _gateways = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).build_runtime_payloads(
         devices=[hydrated],
         gateways=[],
         product_schemas={901: product_schema},
@@ -286,7 +286,7 @@ async def test_hydration_reads_missing_indexed_subdevice_values() -> None:
         ],
         product_schemas={},
     )
-    data, _gateways = DevicePayloadBuilder().build_runtime_payloads(
+    data, _gateways = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).build_runtime_payloads(
         devices=[hydrated],
         gateways=[],
         product_schemas={},

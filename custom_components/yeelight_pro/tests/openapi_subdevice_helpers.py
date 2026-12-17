@@ -11,7 +11,7 @@ from .localization_helpers import CHINESE_LOCALIZER
 
 def build_openapi_device(row: dict[str, Any]) -> dict[str, Any]:
     """Build a coordinator-ready runtime payload from one OpenAPI row."""
-    builder = DevicePayloadBuilder()
+    builder = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER)
     data, _gateways = builder.build_runtime_payloads(
         devices=[row],
         gateways=[],

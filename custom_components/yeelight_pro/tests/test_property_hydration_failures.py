@@ -90,7 +90,7 @@ async def test_hydration_plain_failures_keep_original_rows() -> None:
 
 def test_broad_light_temperature_sensor_name_without_properties_is_device_only() -> None:
     """属性读取失败时不能凭设备名或粗 light 生成实体。"""
-    data, _gateways = DevicePayloadBuilder().build_runtime_payloads(
+    data, _gateways = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).build_runtime_payloads(
         devices=[
             {
                 "id": 311930425,
@@ -153,7 +153,7 @@ async def test_hydration_keeps_successful_property_groups_when_one_group_fails()
             },
         ],
     )
-    data, _gateways = DevicePayloadBuilder().build_runtime_payloads(
+    data, _gateways = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).build_runtime_payloads(
         devices=devices,
         gateways=[],
         product_schemas={},

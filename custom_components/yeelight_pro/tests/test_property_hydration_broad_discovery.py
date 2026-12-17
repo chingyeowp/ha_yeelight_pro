@@ -45,7 +45,7 @@ async def test_broad_cloud_light_discovers_actual_device_properties() -> None:
         ],
         product_schemas={},
     )
-    data, _gateways = DevicePayloadBuilder().build_runtime_payloads(
+    data, _gateways = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).build_runtime_payloads(
         devices=devices,
         gateways=[],
         product_schemas={},

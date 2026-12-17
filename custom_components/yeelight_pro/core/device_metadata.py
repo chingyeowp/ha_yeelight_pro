@@ -17,7 +17,8 @@ from .device_structural_models import (
     is_weak_display_model_label,
 )
 from .firmware_metadata import firmware_version
-from ..device_display import device_model_name
+from ..device_display import device_model_name, render_model
+from ..localization import Localizer
 
 _DEVICE_NAME_KEYS = ("name", "deviceName", "device_name", "n")
 _ROOM_NAME_KEYS = ("roomName", "room_name", "room")
@@ -31,17 +32,22 @@ def build_device_info(
     payload: Mapping[str, Any],
     *,
     product_model: HAProductModel,
+    localizer: Localizer,
     rooms: list[dict[str, Any]] | None = None,
     areas: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any] | None:
-    """Return HA device_info enriched with Yeelight name/model/room metadata."""
+    """Return HA device_info enriched with Yeelight name/model/room metadata.
+
+    ``model`` keeps the neutral model choice; the registry writer renders it.
+    A device without a Yeelight name is named by its model, rendered here.
+    """
     device_id = _first_text(payload, ("device_id", "deviceId", "id"))
     if device_id is None:
         return None
 
     room_name = _room_name(payload, rooms or [], areas or [])
     model = _model_name(payload, product_model)
-    name = _device_name(payload, model, device_id)
+    name = _device_name(payload, model, localizer)
 
     device_info: dict[str, Any] = {
         "identifiers": _device_identifiers(device_id),
@@ -71,6 +77,7 @@ def build_device_info(
 def build_fallback_device_info(
     payload: Mapping[str, Any],
     *,
+    localizer: Localizer,
     rooms: list[dict[str, Any]] | None = None,
     areas: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any] | None:
@@ -90,6 +97,7 @@ def build_fallback_device_info(
     return build_device_info(
         payload,
         product_model=product_model,
+        localizer=localizer,
         rooms=rooms,
         areas=areas,
     )
@@ -99,6 +107,7 @@ def enrich_payload_metadata(
     payload: dict[str, Any],
     *,
     product_model: HAProductModel,
+    localizer: Localizer,
     rooms: list[dict[str, Any]] | None = None,
     areas: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any] | None:
@@ -106,6 +115,7 @@ def enrich_payload_metadata(
     device_info = build_device_info(
         payload,
         product_model=product_model,
+        localizer=localizer,
         rooms=rooms,
         areas=areas,
     )
@@ -124,11 +134,14 @@ def enrich_payload_metadata(
 def attach_fallback_payload_metadata(
     payload: dict[str, Any],
     *,
+    localizer: Localizer,
     rooms: list[dict[str, Any]] | None = None,
     areas: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any] | None:
     """Attach registry-facing metadata when canonical conversion is unavailable."""
-    device_info = build_fallback_device_info(payload, rooms=rooms, areas=areas)
+    device_info = build_fallback_device_info(
+        payload, localizer=localizer, rooms=rooms, areas=areas
+    )
     if device_info is None:
         return None
 
@@ -155,18 +168,17 @@ def _device_identifiers(device_id: str) -> list[list[str]]:
 def _device_name(
     payload: Mapping[str, Any],
     model: str | None,
-    device_id: str,
+    localizer: Localizer,
 ) -> str:
-    """Resolve the user-facing Yeelight device name."""
+    """Return the Yeelight device name, or the rendered model when it has none."""
     name = _first_text(payload, _DEVICE_NAME_KEYS)
     if name is not None:
         return name
-    if model is not None:
-        return model
-    category = _first_text(payload, ("category", "type"))
-    if category is not None:
-        return device_model_name(payload)
-    return "Yeelight Pro 设备"
+    if not model and _first_text(payload, ("category", "type")) is not None:
+        model = device_model_name(payload)
+    return render_model(model, payload, localizer=localizer) or localizer.text(
+        "placeholder_device"
+    )
 
 
 def _manufacturer(

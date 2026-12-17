@@ -41,7 +41,7 @@ async def test_push_manager_applies_business_prop_payload_immediately(
             "params": {"p": True, "l": 20},
         }
     }
-    DevicePayloadBuilder().attach_canonical_models_if_available(
+    DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).attach_canonical_models_if_available(
         coordinator.devices[228216]
     )
     coordinator.data = coordinator.devices

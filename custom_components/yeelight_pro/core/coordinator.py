@@ -91,7 +91,7 @@ class YeelightProCoordinator(
         self.last_push_property_summary = RuntimePropertyUpdateSummary()
         self.last_push_event_count = 0
         self._topology_tracker = TopologyTracker()
-        self._device_payload_builder = DevicePayloadBuilder()
+        self._device_payload_builder = DevicePayloadBuilder(localizer=localizer)
         self._product_schema_cache = ProductSchemaCache(hass)
         self.property_hydration_diagnostics: dict[str, int] = {}
         self._force_product_schema_refresh = False

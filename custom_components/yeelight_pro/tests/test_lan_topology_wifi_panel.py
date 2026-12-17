@@ -20,7 +20,7 @@ def test_wifi_panel_shared_resid_keeps_relay_and_scene_panel_capabilities() -> N
             {"id": 7919, "n": "dual", "nt": 2, "type": 7},
             {"id": 7919, "n": "scenes_panel", "nt": 2, "type": 128},
         ],
-        builder=DevicePayloadBuilder(),
+        builder=DevicePayloadBuilder(localizer=CHINESE_LOCALIZER),
         apply_runtime_overrides=lambda payload: payload,
     )
 

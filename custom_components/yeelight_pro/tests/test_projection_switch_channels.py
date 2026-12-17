@@ -110,7 +110,7 @@ def test_openapi_wireless_switch_subdevices_use_key_labels_without_pid() -> None
             for index in range(1, 5)
         ],
     }
-    devices, _gateways = DevicePayloadBuilder().build_runtime_payloads(
+    devices, _gateways = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).build_runtime_payloads(
         devices=[raw_device],
         gateways=[],
         product_schemas={},
@@ -172,7 +172,7 @@ def test_schema_backed_catalog_wireless_switch_keeps_legacy_switch_identity() ->
             for index in range(1, 5)
         ],
     }
-    devices, _gateways = DevicePayloadBuilder().build_runtime_payloads(
+    devices, _gateways = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).build_runtime_payloads(
         devices=[raw_device],
         gateways=[],
         product_schemas={854041: schema},
@@ -241,7 +241,7 @@ def test_schema_backed_catalog_dual_relay_keeps_power_control_keys() -> None:
             for index in range(1, 3)
         ],
     }
-    devices, _gateways = DevicePayloadBuilder().build_runtime_payloads(
+    devices, _gateways = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).build_runtime_payloads(
         devices=[raw_device],
         gateways=[],
         product_schemas={460800: schema},

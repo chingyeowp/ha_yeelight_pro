@@ -60,7 +60,7 @@ def _devices() -> dict[int, dict[str, Any]]:
             {"id": _METERED_LIGHT, "nt": 2, "type": 3, "n": "计量灯",
              "pid": 17000004},
         ],
-        builder=DevicePayloadBuilder(),
+        builder=DevicePayloadBuilder(localizer=CHINESE_LOCALIZER),
         apply_runtime_overrides=lambda payload: payload,
     ).devices
 

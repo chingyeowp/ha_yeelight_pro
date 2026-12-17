@@ -10,7 +10,7 @@ from custom_components.yeelight_pro.projector.property_controls import (
 )
 
 from .openapi_subdevice_helpers import build_openapi_device, openapi_prop
-from .localization_helpers import CHINESE_LOCALIZER
+from .localization_helpers import CHINESE_LOCALIZER, chinese_model
 
 
 def test_top_level_light_sensor_config_properties_project_from_openapi_metadata() -> None:
@@ -80,7 +80,7 @@ def test_top_level_light_sensor_config_properties_project_from_openapi_metadata(
     assert numbers["lumi_setting"].native_range.max == 1000
     assert numbers["delay_time"].native_range.max == 3600
     assert switches["blp"].is_on is True
-    assert device["device_info"]["model"] == "照度传感器"
+    assert chinese_model(device["device_info"]) == "照度传感器"
 
 
 def test_top_level_registry_value_list_projects_select_without_product_schema() -> None:

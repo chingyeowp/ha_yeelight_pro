@@ -112,7 +112,7 @@ def _component_label(
         device_payload=device_payload,
         localizer=localizer,
     )
-    return channel_name or component_display_label(component)
+    return channel_name or component_display_label(component, localizer=localizer)
 
 
 def _shows_component_label(

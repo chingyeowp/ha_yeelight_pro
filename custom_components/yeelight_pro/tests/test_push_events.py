@@ -95,7 +95,7 @@ async def test_coordinator_applies_push_property_updates_to_canonical_state(
         "product_schema": _push_lamp_schema(),
         "params": {"p": True, "l": 25},
     }
-    DevicePayloadBuilder().attach_canonical_models_if_available(device)
+    DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).attach_canonical_models_if_available(device)
     coordinator.devices = {228216: device}
     coordinator.data = coordinator.devices
     light = YeelightProLight(coordinator, 228216)

@@ -326,7 +326,7 @@ def _project_climate_name(
     """Return HA climate entity name, preserving single-climate compatibility."""
     if total <= 1 and component.component_id in {"air_conditioner", "climate"}:
         return localizer.text("entity_climate")
-    return component_display_label(component)
+    return component_display_label(component, localizer=localizer)
 
 
 def _project_climate_unique_id(

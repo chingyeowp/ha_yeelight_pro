@@ -16,6 +16,7 @@ from ..canonical.models import (
 from ..capabilities.registry import format_component_property_key
 from ..core.device_structural_models import structural_component_label
 from ..device_channel_catalog import payload_product_spec, product_channel_count
+from ..localization import Localizer
 from ..utils import to_bool, to_int
 
 COMPONENT_INDEX_RE = re.compile(r"_(?P<index>\d+)$")
@@ -191,11 +192,15 @@ def humanize_component_id(component_id: str) -> str | None:
     return text or None
 
 
-def component_display_label(component: ComponentInstanceModel) -> str | None:
+def component_display_label(
+    component: ComponentInstanceModel,
+    *,
+    localizer: Localizer,
+) -> str | None:
     """Return a user-facing label for a component without leaking raw aliases."""
     structural = structural_component_label(_component_label_payload(component))
     if structural is not None:
-        return structural
+        return localizer.text(structural)
     for value in (component.name, component.desc):
         if text := _display_text(value):
             return text

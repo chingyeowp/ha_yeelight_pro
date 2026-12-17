@@ -285,7 +285,7 @@ def test_openapi_light_named_smoke_with_product_schema_events_projects_event() -
     """产品 schema 明确声明 events 时生成 event 候选并覆盖粗 light。"""
     from custom_components.yeelight_pro.core.device_payload import DevicePayloadBuilder
 
-    builder = DevicePayloadBuilder()
+    builder = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER)
     data, _gateways = builder.build_runtime_payloads(
         devices=[
             {

@@ -319,7 +319,7 @@ def test_online_status_sensor_uses_device_online_when_o_value_is_missing() -> No
 
 def test_openapi_online_property_is_retained_for_online_status_sensor() -> None:
     """OpenAPI properties 里的 o 应同时驱动 available 和在线状态 sensor."""
-    builder = DevicePayloadBuilder()
+    builder = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER)
     payload = builder.normalize(
         {
             "id": 40266263,

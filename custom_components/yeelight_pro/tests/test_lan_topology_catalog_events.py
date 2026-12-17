@@ -26,7 +26,7 @@ def _build(nodes: list[dict], *, live_params: dict | None = None) -> dict[int, d
 
     return build_lan_topology_payloads(
         nodes,
-        builder=DevicePayloadBuilder(),
+        builder=DevicePayloadBuilder(localizer=CHINESE_LOCALIZER),
         apply_runtime_overrides=_apply_runtime_overrides,
     ).devices
 

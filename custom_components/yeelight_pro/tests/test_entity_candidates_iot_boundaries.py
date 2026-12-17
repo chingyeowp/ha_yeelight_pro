@@ -77,7 +77,7 @@ def test_light_sensor_auxiliary_switch_candidates_match_projected_entities() -> 
         "params": {"luminance": 321, "blp": True, "li": 1},
         "online": True,
     }
-    DevicePayloadBuilder().attach_canonical_models_if_available(payload)
+    DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).attach_canonical_models_if_available(payload)
 
     candidates = {
         (item.platform, item.component_id, item.entity_category)

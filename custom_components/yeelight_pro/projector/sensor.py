@@ -298,7 +298,7 @@ def _scoped_projection_name(
         return projection_name(None, label)
     channel = channel_name_label(index=None, component=component, localizer=localizer)
     if channel is None and component is not None:
-        channel = _component_instance_label(component) or component_display_label(component)
+        channel = _component_instance_label(component) or component_display_label(component, localizer=localizer)
     if channel and label:
         return f"{channel} {label}"
     return label or channel

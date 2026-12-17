@@ -36,7 +36,7 @@ SAMPLE_SKIPPED_PROPS = frozenset({
 
 def _attach(payload: dict) -> dict:
     """Attach runtime-inferred canonical models for one payload."""
-    DevicePayloadBuilder().attach_canonical_models_if_available(payload)
+    DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).attach_canonical_models_if_available(payload)
     return payload
 
 

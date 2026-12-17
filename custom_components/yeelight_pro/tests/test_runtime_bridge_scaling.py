@@ -41,7 +41,7 @@ async def test_lan_runtime_update_rebuilds_scaled_canonical_state(
             "params": {"curp": 10, "iec": 1000},
         }
     }
-    DevicePayloadBuilder().attach_canonical_models_if_available(
+    DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).attach_canonical_models_if_available(
         coordinator.devices[228218]
     )
     coordinator.data = coordinator.devices

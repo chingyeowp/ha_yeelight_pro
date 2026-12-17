@@ -280,7 +280,7 @@ def _scoped_projection_name(
         channel = next(
             (value.strip() for value in (component.name, component.desc) if isinstance(value, str) and value.strip()),
             None,
-        ) or component_display_label(component)
+        ) or component_display_label(component, localizer=localizer)
     if channel and label:
         return f"{channel} {label}"
     return label or channel

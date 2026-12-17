@@ -45,7 +45,7 @@ async def test_coordinator_applies_schema_backed_multi_switch_push_to_entity(
             },
         }
     }
-    DevicePayloadBuilder().attach_canonical_models_if_available(
+    DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).attach_canonical_models_if_available(
         coordinator.devices[50018395]
     )
     coordinator.data = coordinator.devices
@@ -144,7 +144,7 @@ async def test_schema_backed_switch_push_notifies_entity_callback_context_only(
             "params": {"1-p": False},
         },
     }
-    DevicePayloadBuilder().attach_canonical_models_if_available(
+    DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).attach_canonical_models_if_available(
         coordinator.devices[50018395]
     )
     coordinator.data = coordinator.devices
@@ -221,7 +221,7 @@ async def test_coordinator_applies_schema_backed_wireless_switch_sp_push_to_enti
             },
         }
     }
-    DevicePayloadBuilder().attach_canonical_models_if_available(
+    DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).attach_canonical_models_if_available(
         coordinator.devices[50018395]
     )
     coordinator.data = coordinator.devices

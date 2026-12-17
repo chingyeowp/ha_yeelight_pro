@@ -325,7 +325,7 @@ LOCAL_HA_RUNTIME_SOURCE_TOKENS = {
     },
     "custom_components/yeelight_pro/converter/runtime_model_labels.py": {
         "capability_model_name": "runtime capability model label helper",
-        "开关控制器": "relay-switch capability-first model label",
+        "model_switch_controller": "relay-switch capability-first model key",
     },
     "custom_components/yeelight_pro/converter/runtime_registry_events.py": {
         "registry_component_for_identity": "runtime registry event identity matcher",

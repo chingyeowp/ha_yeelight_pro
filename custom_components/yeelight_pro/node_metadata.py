@@ -79,7 +79,7 @@ def node_light_entity_name(
 ) -> str | None:
     """返回节点灯实体名；与家庭设备名相同时返回 None，避免 HA 重复拼接设备名。"""
     name = topology_node_name(row, node_kind, node_id, localizer=localizer)
-    if name == house_device_fields(coordinator)["name"]:
+    if name == house_device_fields(coordinator, localizer=localizer)["name"]:
         return None
     return name
 

@@ -98,7 +98,7 @@ async def _hydrated_device(
         house_id=429392,
         devices=[{"id": device_id, "name": name, "category": "light"}],
     )
-    data, _gateways = DevicePayloadBuilder().build_runtime_payloads(
+    data, _gateways = DevicePayloadBuilder(localizer=CHINESE_LOCALIZER).build_runtime_payloads(
         devices=[hydrated],
         gateways=[],
         product_schemas={},

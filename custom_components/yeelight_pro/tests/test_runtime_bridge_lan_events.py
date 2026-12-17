@@ -17,7 +17,7 @@ from custom_components.yeelight_pro.const import (
 )
 from custom_components.yeelight_pro.core.coordinator import YeelightProCoordinator
 from custom_components.yeelight_pro.entity_candidates import iter_device_entity_candidates
-from .localization_helpers import CHINESE_LOCALIZER
+from .localization_helpers import CHINESE_LOCALIZER, chinese_model
 
 
 @pytest.mark.asyncio
@@ -314,7 +314,7 @@ async def test_coordinator_applies_lan_topology_auxiliary_nodes(
     assert device["name"] == "客厅灯"
     assert device["iot_category"] == "light"
     assert device["ha_platform"] == "light"
-    assert device["device_info"]["model"] == "色温灯"
+    assert chinese_model(device["device_info"]) == "色温灯"
     assert device["device_info"]["suggested_area"] == "客厅"
     assert coordinator.rooms == [
         {"id": 2001, "name": "客厅", "type": None, "node_type": 1}
