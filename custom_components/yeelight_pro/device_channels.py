@@ -22,45 +22,19 @@ from .device_channel_semantics import (
     is_channel_component,
     uses_output_channel_label,
 )
+from .localization import Localizer
 from .utils import to_str
 
-_CHANNEL_LABELS = {
-    1: "按键 1",
-    2: "按键 2",
-    3: "按键 3",
-    4: "按键 4",
-    5: "按键 5",
-    6: "按键 6",
-    7: "按键 7",
-    8: "按键 8",
-    9: "按键 9",
-    10: "按键 10",
-    11: "按键 11",
-    12: "按键 12",
-}
-_OUTPUT_CHANNEL_LABELS = {
-    1: "回路 1",
-    2: "回路 2",
-    3: "回路 3",
-    4: "回路 4",
-    5: "回路 5",
-    6: "回路 6",
-    7: "回路 7",
-    8: "回路 8",
-    9: "回路 9",
-    10: "回路 10",
-    11: "回路 11",
-    12: "回路 12",
-}
-_POSITIONAL_CHANNEL_LABELS = {
+# Translation keys of the labels for physical key positions, by key count.
+_POSITIONAL_CHANNEL_KEYS = {
     2: {
-        1: "左键",
-        2: "右键",
+        1: "channel_left",
+        2: "channel_right",
     },
     3: {
-        1: "左键",
-        2: "中键",
-        3: "右键",
+        1: "channel_left",
+        2: "channel_middle",
+        3: "channel_right",
     },
 }
 _CHANNEL_NAME_KEYS = ("desc", "componentName", "component_name", "name")
@@ -72,6 +46,7 @@ def channel_name_label(
     index: int | None,
     component: Any | None = None,
     device_payload: Mapping[str, Any] | None = None,
+    localizer: Localizer,
 ) -> str | None:
     """Return a readable sub-entity label for indexed controls."""
     inferred_index = index if index is not None else _component_index(component)
@@ -109,12 +84,11 @@ def channel_name_label(
         return None
     uses_output_label = _uses_output_channel_label(component, device_payload)
     if count is not None:
-        label = _POSITIONAL_CHANNEL_LABELS.get(count, {}).get(inferred_index)
-        if label is not None:
-            return label
-    labels = _OUTPUT_CHANNEL_LABELS if uses_output_label else _CHANNEL_LABELS
-    prefix = "回路" if labels is _OUTPUT_CHANNEL_LABELS else "按键"
-    return labels.get(inferred_index, f"{prefix} {inferred_index}")
+        key = _POSITIONAL_CHANNEL_KEYS.get(count, {}).get(inferred_index)
+        if key is not None:
+            return localizer.text(key)
+    key = "channel_output" if uses_output_label else "channel_button"
+    return localizer.text(key, index=inferred_index)
 
 
 def _non_channel_component_uses_channel_label(

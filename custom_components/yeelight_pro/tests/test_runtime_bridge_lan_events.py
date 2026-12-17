@@ -273,7 +273,7 @@ async def test_lan_catalog_panel_keeps_six_buttons_after_prop_push_and_topology_
 
     event_component_ids = [
         item.component_id
-        for item in iter_device_entity_candidates(coordinator.devices[331917])
+        for item in iter_device_entity_candidates(coordinator.devices[331917], localizer=CHINESE_LOCALIZER)
         if item.platform == "event"
     ]
 

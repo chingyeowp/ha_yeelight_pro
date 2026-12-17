@@ -24,6 +24,7 @@ from .dynamic_entities import async_track_dynamic_entities
 from .entity_errors import raise_service_error
 from .house_metadata import house_device_info
 from .identity import entity_unique_id
+from .localization import Localizer
 from .scene_helpers import scene_row_id, scene_row_name
 
 _LOGGER = logging.getLogger(__name__)
@@ -90,7 +91,9 @@ def _extract_options(
     return options, name_to_id
 
 
-def _extract_scene_options(items: list[dict[str, Any]]) -> tuple[list[str], dict[str, str]]:
+def _extract_scene_options(
+    items: list[dict[str, Any]], *, localizer: Localizer
+) -> tuple[list[str], dict[str, str]]:
     """从场景 API 数据中提取选项，兼容 id/sceneId 字段."""
     name_to_id: dict[str, str] = {}
     options: list[str] = []
@@ -98,7 +101,7 @@ def _extract_scene_options(items: list[dict[str, Any]]) -> tuple[list[str], dict
         item_id = scene_row_id(item)
         if item_id is None:
             continue
-        name = scene_row_name(item, item_id)
+        name = scene_row_name(item, item_id, localizer=localizer)
         options.append(name)
         name_to_id[name] = item_id
     return options, name_to_id
@@ -238,13 +241,17 @@ class YeelightProSceneSelect(CoordinatorEntity[YeelightProCoordinator], SelectEn
     @property
     def options(self) -> list[str]:
         """返回可选场景列表."""
-        options, _ = _extract_scene_options(self.coordinator.scenes)
+        options, _ = _extract_scene_options(
+            self.coordinator.scenes, localizer=self.coordinator.localizer
+        )
         return options if options else [EMPTY_OPTION]
 
     @property
     def current_option(self) -> str | None:
         """返回最后执行的场景."""
-        options, _ = _extract_scene_options(self.coordinator.scenes)
+        options, _ = _extract_scene_options(
+            self.coordinator.scenes, localizer=self.coordinator.localizer
+        )
         if not options or self._last_executed not in options:
             return None
         return self._last_executed
@@ -253,7 +260,9 @@ class YeelightProSceneSelect(CoordinatorEntity[YeelightProCoordinator], SelectEn
         """选择并执行场景."""
         if option == EMPTY_OPTION:
             return
-        _, name_to_id = _extract_scene_options(self.coordinator.scenes)
+        _, name_to_id = _extract_scene_options(
+            self.coordinator.scenes, localizer=self.coordinator.localizer
+        )
         scene_id = name_to_id.get(option)
         if scene_id is None:
             raise HomeAssistantError(ERROR_UNKNOWN_SCENE_OPTION)

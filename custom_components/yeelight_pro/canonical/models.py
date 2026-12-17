@@ -92,6 +92,8 @@ class PropertyModel:
     default: Any = None
     value_range: ValueRangeModel | None = None
     value_list: list[ValueItemModel] = field(default_factory=list)
+    # Translation key of the property's label when the integration names it.
+    label_key: str | None = None
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> PropertyModel:
@@ -112,6 +114,7 @@ class PropertyModel:
                 payload.get("value_range", payload.get("valueRange"))
             ),
             value_list=_value_list(payload.get("value_list", payload.get("valueList"))),
+            label_key=payload.get("label_key"),
         )
 
 

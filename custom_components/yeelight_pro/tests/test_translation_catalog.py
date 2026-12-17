@@ -19,7 +19,23 @@ from custom_components.yeelight_pro.capabilities.product_catalog_data import (
     IOT_MD_ONLY_PRODUCT_SPECS,
     IOT_PRODUCT_SPECS,
 )
-from custom_components.yeelight_pro.localization import property_key
+from custom_components.yeelight_pro.analytics_sensor import ANALYTICS_SENSOR_DESCRIPTIONS
+from custom_components.yeelight_pro.converter.runtime_templates import (
+    RUNTIME_PROPERTY_TEMPLATES,
+)
+from custom_components.yeelight_pro.localization import (
+    analytics_key,
+    binary_sensor_key,
+    node_key,
+    property_key,
+    runtime_property_key,
+    sensor_key,
+)
+from custom_components.yeelight_pro.projector.binary_sensor import BINARY_SENSOR_SPECS
+from custom_components.yeelight_pro.projector.light_name_helpers import (
+    LIGHT_TECHNICAL_NAME_KEYS,
+)
+from custom_components.yeelight_pro.projector.sensor_metadata import SENSOR_COMPONENT_IDS
 
 TRANSLATIONS = Path(__file__).resolve().parents[1] / "translations"
 LANGUAGES = ("en", "zh-Hans")
@@ -68,6 +84,35 @@ def test_every_catalog_property_has_a_label(language: str) -> None:
     common = _translations(language)["common"]
 
     missing = [prop for prop in _catalog_props() if not common.get(property_key(prop))]
+
+    assert missing == []
+
+
+def _fixed_entity_label_keys() -> list[str]:
+    """Return every key the integration reads with ``Localizer.text``."""
+    return [
+        *(
+            runtime_property_key(prop)
+            for templates in RUNTIME_PROPERTY_TEMPLATES.values()
+            for prop in templates
+        ),
+        *(sensor_key(sensor_id) for sensor_id in SENSOR_COMPONENT_IDS.values()),
+        *(
+            binary_sensor_key(str(spec["component_id"]))
+            for spec in BINARY_SENSOR_SPECS.values()
+        ),
+        *(analytics_key(item.key) for item in ANALYTICS_SENSOR_DESCRIPTIONS),
+        *(node_key(kind) for kind in ("room", "area", "house")),
+        *LIGHT_TECHNICAL_NAME_KEYS.values(),
+    ]
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_every_fixed_entity_label_has_text(language: str) -> None:
+    """Sensors, runtime controls, analytics and nodes have a name in both files."""
+    common = _translations(language)["common"]
+
+    missing = sorted({key for key in _fixed_entity_label_keys() if not common.get(key)})
 
     assert missing == []
 

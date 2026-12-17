@@ -1,8 +1,8 @@
 """Integration-authored display text in the Home Assistant system language.
 
 Text the integration writes itself (property labels, channel names, model
-lines, placeholders) lives in the ``common`` section of the translation files.
-Each config entry loads one snapshot at setup and keeps it until it reloads, so
+lines, placeholders) lives in the ``common`` section of the translation files,
+and the option names of catalogued selects under ``entity``. Each config entry loads one snapshot at setup and keeps it until it reloads, so
 every name the entry produces uses the same language. Simplified Chinese is
 used only when the system language is exactly ``zh-Hans``; every other language
 shows English.
@@ -24,7 +24,9 @@ SIMPLIFIED_CHINESE = "zh-Hans"
 SUPPORTED_LANGUAGES = (ENGLISH, SIMPLIFIED_CHINESE)
 
 _COMMON_CATEGORY = "common"
-_COMMON_PREFIX = f"component.{DOMAIN}.{_COMMON_CATEGORY}."
+_ENTITY_CATEGORY = "entity"
+_COMPONENT_PREFIX = f"component.{DOMAIN}."
+_COMMON_PREFIX = f"{_COMMON_CATEGORY}."
 _CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 _NON_WORD = re.compile(r"[^A-Za-z0-9]+")
 
@@ -51,6 +53,11 @@ def property_key(prop_id: str) -> str:
     its option names live under ``entity.select.<key>.state.<code>``.
     """
     return f"property_{translation_key(prop_id)}"
+
+
+def option_key(prop_id: str, code: str) -> str:
+    """Return the key of a catalogued select option's name."""
+    return f"{_ENTITY_CATEGORY}.select.{property_key(prop_id)}.state.{code}"
 
 
 def runtime_property_key(prop_id: str) -> str:
@@ -138,17 +145,21 @@ class Localizer:
 
 
 async def async_load_localizer(hass: HomeAssistant) -> Localizer:
-    """Load both translation catalogs and pick the system display language."""
+    """Load both translation catalogs and pick the system display language.
+
+    ``common`` keys are kept bare; ``entity`` keys keep their dotted path, so
+    option names read as ``entity.select.<key>.state.<code>``.
+    """
     catalogs: dict[str, dict[str, str]] = {}
     for language in SUPPORTED_LANGUAGES:
-        flat = await async_get_translations(
-            hass, language, _COMMON_CATEGORY, [DOMAIN]
-        )
-        catalogs[language] = {
-            key.removeprefix(_COMMON_PREFIX): value
-            for key, value in flat.items()
-            if key.startswith(_COMMON_PREFIX)
-        }
+        catalog: dict[str, str] = {}
+        for category in (_COMMON_CATEGORY, _ENTITY_CATEGORY):
+            flat = await async_get_translations(hass, language, category, [DOMAIN])
+            for key, value in flat.items():
+                path = key.removeprefix(_COMPONENT_PREFIX)
+                if path.startswith(f"{category}."):
+                    catalog[path.removeprefix(_COMMON_PREFIX)] = value
+        catalogs[language] = catalog
     return Localizer(
         language=display_language(hass.config.language),
         catalogs=catalogs,

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from custom_components.yeelight_pro.core.device_payload import DevicePayloadBuilder
 from custom_components.yeelight_pro.entity_candidates import iter_device_entity_candidates
+from .localization_helpers import CHINESE_LOCALIZER
 
 
 def test_build_runtime_payloads_infers_real_category_from_properties() -> None:
@@ -119,9 +120,9 @@ def test_runtime_payloads_project_entities_from_each_supported_property() -> Non
         ],
     )
 
-    light_candidates = {item.platform for item in iter_device_entity_candidates(data[401])}
+    light_candidates = {item.platform for item in iter_device_entity_candidates(data[401], localizer=CHINESE_LOCALIZER)}
     human_candidates = _candidate_pairs(data[402])
-    curtain_candidates = {item.platform for item in iter_device_entity_candidates(data[403])}
+    curtain_candidates = {item.platform for item in iter_device_entity_candidates(data[403], localizer=CHINESE_LOCALIZER)}
     temp_candidates = _candidate_pairs(data[404])
 
     assert data[402]["iot_category"] == "human_sensor"
@@ -131,8 +132,8 @@ def test_runtime_payloads_project_entities_from_each_supported_property() -> Non
     assert data[402]["device_info"]["model"] == "人体传感器"
     assert data[402]["device_info"]["suggested_area"] == "客厅"
     assert "light" in light_candidates
-    assert "light" not in {item.platform for item in iter_device_entity_candidates(data[402])}
-    assert "light" not in {item.platform for item in iter_device_entity_candidates(data[404])}
+    assert "light" not in {item.platform for item in iter_device_entity_candidates(data[402], localizer=CHINESE_LOCALIZER)}
+    assert "light" not in {item.platform for item in iter_device_entity_candidates(data[404], localizer=CHINESE_LOCALIZER)}
     assert human_candidates == {
         ("binary_sensor", "motion"),
         ("binary_sensor", "tamper"),
@@ -172,7 +173,7 @@ def test_runtime_payloads_do_not_infer_capabilities_from_safety_name() -> None:
     assert "ha_platform" not in device
     assert "ha_platform_candidates" not in device
     assert device["device_info"]["model"] == "灯具"
-    assert [(item.platform, item.component_id) for item in iter_device_entity_candidates(device)] == []
+    assert [(item.platform, item.component_id) for item in iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER)] == []
 
 
 def _device(
@@ -196,5 +197,5 @@ def _device(
 def _candidate_pairs(device: dict[str, object]) -> set[tuple[str, str]]:
     return {
         (item.platform, str(item.component_id))
-        for item in iter_device_entity_candidates(device)
+        for item in iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER)
     }

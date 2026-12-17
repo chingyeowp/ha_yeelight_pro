@@ -8,6 +8,7 @@ from custom_components.yeelight_pro.projector.light import project_lights
 from .openapi_subdevice_helpers import build_openapi_device as _build_device
 from .openapi_subdevice_helpers import candidate_platform_components as _candidate_platform_components
 from .openapi_subdevice_helpers import openapi_prop as _prop
+from .localization_helpers import CHINESE_LOCALIZER
 
 
 def test_openapi_broad_light_contact_sensor_does_not_project_light() -> None:
@@ -337,7 +338,7 @@ def test_single_openapi_light_uses_device_name_as_primary_entity() -> None:
         }
     )
 
-    [light] = project_lights(device, domain=DOMAIN)
+    [light] = project_lights(device, domain=DOMAIN, localizer=CHINESE_LOCALIZER)
 
     assert light.component_id == "light"
     assert light.name is None
@@ -356,7 +357,7 @@ def test_openapi_light_power_only_does_not_project_light() -> None:
         }
     )
 
-    assert project_lights(device, domain=DOMAIN) == []
+    assert project_lights(device, domain=DOMAIN, localizer=CHINESE_LOCALIZER) == []
 
 
 def test_openapi_user_named_double_switch_keeps_structured_third_subdevice() -> None:

@@ -56,8 +56,14 @@ def sync_active_registry_metadata(
     hass: HomeAssistant,
     registry_entries: list[er.RegistryEntry],
     active_entity_candidates: dict[EntityKey, EntityCandidate],
+    chinese_entity_candidates: Mapping[EntityKey, EntityCandidate],
 ) -> int:
-    """Refresh integration-owned registry metadata for active entities."""
+    """Refresh integration-owned registry metadata for active entities.
+
+    Names come from the system-language candidates. The entity_id migration
+    reads the Chinese candidates, so it moves an entity exactly as it did
+    before names followed the system language.
+    """
     if not registry_entries:
         return 0
     entity_registry = er.async_get(hass)
@@ -67,12 +73,14 @@ def sync_active_registry_metadata(
         registry_domain = registry_entry_domain(registry_entry)
         if registry_domain is None:
             continue
-        candidate = active_entity_candidates.get((registry_domain, registry_entry.unique_id))
+        key = (registry_domain, registry_entry.unique_id)
+        candidate = active_entity_candidates.get(key)
         if candidate is None:
             continue
         kwargs = _active_metadata_update_kwargs(
             registry_entry,
             candidate,
+            chinese_entity_candidates[key],
             current_entity_ids=current_entity_ids,
         )
         if not kwargs:
@@ -143,6 +151,7 @@ def _update_active_registry_entry(
 def _active_metadata_update_kwargs(
     registry_entry: er.RegistryEntry,
     candidate: EntityCandidate,
+    chinese_candidate: EntityCandidate,
     *,
     current_entity_ids: set[str] | None = None,
 ) -> dict[str, Any]:
@@ -150,7 +159,7 @@ def _active_metadata_update_kwargs(
     kwargs: dict[str, Any] = {}
     if new_entity_id := safe_entity_id_migration(
         registry_entry,
-        candidate,
+        chinese_candidate,
         current_entity_ids=current_entity_ids,
     ):
         kwargs["new_entity_id"] = new_entity_id

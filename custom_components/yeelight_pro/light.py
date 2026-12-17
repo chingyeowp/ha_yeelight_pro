@@ -80,7 +80,7 @@ def _iter_light_entities(coordinator: YeelightProCoordinator) -> list[LightEntit
     lights: list[LightEntity] = []
     for device_key, device_data in coordinator.data.items():
         device_id = source_device_id(device_key, device_data)
-        projections = project_lights(device_data, domain=DOMAIN)
+        projections = project_lights(device_data, domain=DOMAIN, localizer=coordinator.localizer)
         _LOGGER.debug(
             "Light candidate: key=%s device_id=%s projections=%d params=%s ha_platform=%s",
             device_key,
@@ -147,7 +147,7 @@ class YeelightProLight(CoordinatorEntity[YeelightProCoordinator], LightEntity):
         device = self.coordinator.get_device(self._device_id)
         if not device:
             return None
-        projections = project_lights(device, domain=DOMAIN)
+        projections = project_lights(device, domain=DOMAIN, localizer=self.coordinator.localizer)
         if self._component_id is None:
             return projections[0] if projections else None
         return next(

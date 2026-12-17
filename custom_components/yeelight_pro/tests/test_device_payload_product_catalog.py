@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from custom_components.yeelight_pro.core.device_payload import DevicePayloadBuilder
 from custom_components.yeelight_pro.entity_candidates import iter_device_entity_candidates
+from .localization_helpers import CHINESE_LOCALIZER
 
 
 def test_runtime_payloads_use_product_catalog_for_pid_only_device_metadata() -> None:
@@ -68,11 +69,11 @@ def test_pid_only_single_channel_products_get_friendly_entity_names() -> None:
 
     switch_candidates = {
         (item.platform, item.component_id): item.name
-        for item in iter_device_entity_candidates(data[85401701])
+        for item in iter_device_entity_candidates(data[85401701], localizer=CHINESE_LOCALIZER)
     }
     panel_candidates = {
         (item.platform, item.component_id): item.name
-        for item in iter_device_entity_candidates(data[839065901])
+        for item in iter_device_entity_candidates(data[839065901], localizer=CHINESE_LOCALIZER)
     }
 
     assert switch_candidates[("switch", "switch")] == "回路 1"
@@ -126,7 +127,7 @@ def test_runtime_payloads_project_mixed_catalog_components_from_pid() -> None:
     )
 
     device = data[150937801]
-    candidates = list(iter_device_entity_candidates(device))
+    candidates = list(iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER))
     components = device["ha_device_instance"]["components"]
 
     assert device["model_id"] == "YL-1509378"
@@ -183,7 +184,7 @@ def test_pid_only_contact_sensor_projects_one_official_entity_set() -> None:
     device = data[852249601]
     candidates = {
         (item.platform, item.component_id)
-        for item in iter_device_entity_candidates(device)
+        for item in iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER)
     }
 
     assert device["iot_category"] == "contact_sensor"
@@ -223,7 +224,7 @@ def test_pid_only_mixed_input_device_projects_component_capabilities() -> None:
     device = data[1700000501]
     candidates = {
         (item.platform, item.component_id)
-        for item in iter_device_entity_candidates(device)
+        for item in iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER)
     }
 
     assert device["iot_category"] == "light_sensor"
@@ -281,7 +282,7 @@ def test_runtime_capabilities_override_conflicting_product_catalog_components() 
     device = data[85401802]
     candidates = {
         (item.platform, item.component_id)
-        for item in iter_device_entity_candidates(device)
+        for item in iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER)
     }
 
     assert device["iot_category"] == "light_sensor"
@@ -334,7 +335,7 @@ def test_contact_runtime_capabilities_override_conflicting_product_catalog_compo
     device = data[85401803]
     candidates = {
         (item.platform, item.component_id)
-        for item in iter_device_entity_candidates(device)
+        for item in iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER)
     }
 
     assert device["iot_category"] == "contact_sensor"
@@ -376,5 +377,5 @@ def test_pid_only_metadata_product_does_not_become_gateway_from_global_component
     assert device["ha_product_model"]["product"]["categories"] == []
     assert [
         (item.platform, item.component_id)
-        for item in iter_device_entity_candidates(device)
+        for item in iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER)
     ] == []

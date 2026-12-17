@@ -56,7 +56,7 @@ def _iter_fan_entities(coordinator: YeelightProCoordinator) -> list["YeelightPro
     fans: list[YeelightProFan] = []
     for device_key, device_data in coordinator.data.items():
         device_id = source_device_id(device_key, device_data)
-        projections = project_fans(device_data, domain=DOMAIN)
+        projections = project_fans(device_data, domain=DOMAIN, localizer=coordinator.localizer)
         for projection in projections:
             fans.append(
                 YeelightProFan(
@@ -96,7 +96,7 @@ class YeelightProFan(CoordinatorEntity[YeelightProCoordinator], FanEntity):
         device = self.coordinator.get_device(self._device_id)
         if not device:
             return None
-        projections = project_fans(device, domain=DOMAIN)
+        projections = project_fans(device, domain=DOMAIN, localizer=self.coordinator.localizer)
         return next(
             (item for item in projections if item.component_id == self._component_id),
             None,

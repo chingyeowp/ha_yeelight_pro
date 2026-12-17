@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from custom_components.yeelight_pro.core.device_payload import DevicePayloadBuilder
 from custom_components.yeelight_pro.entity_candidates import iter_device_entity_candidates
+from .localization_helpers import CHINESE_LOCALIZER
 
 
 def test_runtime_payloads_keep_empty_control_category_metadata_only() -> None:
@@ -29,7 +30,7 @@ def test_runtime_payloads_keep_empty_control_category_metadata_only() -> None:
 
     device = data[304784336]
     device_info = device["device_info"]
-    candidates = list(iter_device_entity_candidates(device))
+    candidates = list(iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER))
     product_model = device["ha_product_model"]
     device_instance = device["ha_device_instance"]
 
@@ -82,8 +83,8 @@ def test_runtime_payloads_keep_sensor_category_metadata_without_values() -> None
         rooms=[{"id": "1", "name": "客厅"}, {"id": "2", "name": "主卧"}],
     )
 
-    human_candidates = list(iter_device_entity_candidates(data[501]))
-    temp_candidates = list(iter_device_entity_candidates(data[502]))
+    human_candidates = list(iter_device_entity_candidates(data[501], localizer=CHINESE_LOCALIZER))
+    temp_candidates = list(iter_device_entity_candidates(data[502], localizer=CHINESE_LOCALIZER))
 
     assert data[501]["iot_category"] == "human_sensor"
     assert "iot_category" not in data[502]
@@ -113,7 +114,7 @@ def test_runtime_payloads_do_not_project_named_temperature_humidity_without_valu
     )
 
     device = data[503]
-    candidates = list(iter_device_entity_candidates(device))
+    candidates = list(iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER))
 
     assert device["iot_category"] == "light"
     assert "ha_platform" not in device
@@ -144,7 +145,7 @@ def test_runtime_payloads_do_not_use_conflicting_switch_schema_for_curtain() -> 
     )
 
     device = data[601]
-    candidates = {(item.platform, item.component_id) for item in iter_device_entity_candidates(device)}
+    candidates = {(item.platform, item.component_id) for item in iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER)}
 
     assert device["iot_category"] == "curtain"
     assert device["ha_product_model"]["schema_version"] == "runtime-v1"
@@ -177,8 +178,8 @@ def test_runtime_payloads_keep_empty_cover_and_climate_metadata_only() -> None:
         apply_runtime_overrides=lambda payload: payload,
     )
 
-    cover_candidates = list(iter_device_entity_candidates(data[602]))
-    climate_candidates = list(iter_device_entity_candidates(data[603]))
+    cover_candidates = list(iter_device_entity_candidates(data[602], localizer=CHINESE_LOCALIZER))
+    climate_candidates = list(iter_device_entity_candidates(data[603], localizer=CHINESE_LOCALIZER))
 
     assert data[602]["iot_category"] == "curtain"
     assert data[603]["iot_category"] == "temp_control"
@@ -206,7 +207,7 @@ def test_runtime_payloads_project_scene_panels_as_events_not_switches() -> None:
     )
 
     device = data[604]
-    candidates = list(iter_device_entity_candidates(device))
+    candidates = list(iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER))
 
     assert device["iot_category"] == "relay_switch"
     assert [(item.platform, item.component_id) for item in candidates] == [
@@ -254,7 +255,7 @@ def test_runtime_payloads_do_not_project_indexed_power_for_non_switch_categories
     by_device = {
         device_id: {
             (item.platform, item.component_id)
-            for item in iter_device_entity_candidates(device)
+            for item in iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER)
         }
         for device_id, device in data.items()
     }

@@ -182,7 +182,7 @@ async def test_coordinator_routes_indexed_push_updates_to_matching_component(
     assert refreshed is not None
     assert refreshed["ha_device_instance"]["components"][0]["state"] == {"p": True}
     assert refreshed["ha_device_instance"]["components"][1]["state"] == {"p": False}
-    projections = project_switches(refreshed, domain=DOMAIN)
+    projections = project_switches(refreshed, domain=DOMAIN, localizer=CHINESE_LOCALIZER)
     values = {projection.component_id: projection.is_on for projection in projections}
     assert values == {"relay_switch_1": True, "relay_switch_2": False}
 

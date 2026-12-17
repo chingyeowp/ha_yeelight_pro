@@ -6,6 +6,7 @@ from typing import Any
 
 from custom_components.yeelight_pro.core.device_payload import DevicePayloadBuilder
 from custom_components.yeelight_pro.entity_candidates import iter_device_entity_candidates
+from .localization_helpers import CHINESE_LOCALIZER
 
 
 def build_openapi_device(row: dict[str, Any]) -> dict[str, Any]:
@@ -27,7 +28,7 @@ def candidate_platform_components(
     """Return platform/component pairs projected for one runtime payload."""
     return {
         (item.platform, item.component_id)
-        for item in iter_device_entity_candidates(device)
+        for item in iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER)
     }
 
 

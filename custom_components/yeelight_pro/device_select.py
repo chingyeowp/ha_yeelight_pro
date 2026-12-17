@@ -31,7 +31,9 @@ def iter_device_select_entities(
     entities: list[YeelightProDeviceSelect] = []
     for device_key, device_data in coordinator.data.items():
         device_id = source_device_id(device_key, device_data)
-        for projection in project_select_controls(device_data, domain=DOMAIN):
+        for projection in project_select_controls(
+            device_data, domain=DOMAIN, localizer=coordinator.localizer
+        ):
             entities.append(
                 YeelightProDeviceSelect(
                     coordinator,
@@ -73,7 +75,9 @@ class YeelightProDeviceSelect(CoordinatorEntity[YeelightProCoordinator], SelectE
         return next(
             (
                 item
-                for item in project_select_controls(device, domain=DOMAIN)
+                for item in project_select_controls(
+                    device, domain=DOMAIN, localizer=self.coordinator.localizer
+                )
                 if item.component_id == self._component_id
             ),
             None,

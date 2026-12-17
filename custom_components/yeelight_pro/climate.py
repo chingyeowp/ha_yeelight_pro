@@ -56,7 +56,7 @@ def _iter_climate_entities(coordinator: YeelightProCoordinator) -> list["Yeeligh
     climates: list[YeelightProClimate] = []
     for device_key, device_data in coordinator.data.items():
         device_id = source_device_id(device_key, device_data)
-        projections = project_climates(device_data, domain=DOMAIN)
+        projections = project_climates(device_data, domain=DOMAIN, localizer=coordinator.localizer)
         _LOGGER.debug(
             "Climate candidates projected: device_id=%s projection_count=%d "
             "component_ids=%s",
@@ -107,7 +107,7 @@ class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntit
         device = self.coordinator.get_device(self._device_id)
         if device is None:
             return None
-        projections = project_climates(device, domain=DOMAIN)
+        projections = project_climates(device, domain=DOMAIN, localizer=self.coordinator.localizer)
         if self._component_id is None:
             return projections[0] if projections else None
         return next(
@@ -121,7 +121,7 @@ class YeelightProClimate(CoordinatorEntity[YeelightProCoordinator], ClimateEntit
         projection = self._projection
         if projection is not None:
             return projection.name
-        return "温控"
+        return self.coordinator.localizer.text("entity_climate")
 
     @property
     def available(self) -> bool:

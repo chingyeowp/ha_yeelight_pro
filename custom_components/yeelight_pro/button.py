@@ -75,7 +75,9 @@ class YeelightProSceneButton(CoordinatorEntity[YeelightProCoordinator], ButtonEn
         if scene_id is None:
             raise ValueError("scene row missing id")
         self._scene_id = scene_id
-        self._fallback_name = scene_row_name(scene, self._scene_id)
+        self._fallback_name = scene_row_name(
+            scene, self._scene_id, localizer=coordinator.localizer
+        )
         self._attr_unique_id = entity_unique_id(coordinator, "scene", self._scene_id)
 
     @property
@@ -92,7 +94,7 @@ class YeelightProSceneButton(CoordinatorEntity[YeelightProCoordinator], ButtonEn
         scene = self._scene
         if scene is None:
             return self._fallback_name
-        return scene_row_name(scene, self._scene_id)
+        return scene_row_name(scene, self._scene_id, localizer=self._coordinator.localizer)
 
     @property
     def available(self) -> bool:

@@ -63,7 +63,7 @@ def _iter_event_entities(coordinator: YeelightProCoordinator) -> list["YeelightP
     entities: list[YeelightProEventEntity] = []
     for device_key, device_data in coordinator.data.items():
         device_id = source_device_id(device_key, device_data)
-        for projection in project_events(device_data, domain=DOMAIN):
+        for projection in project_events(device_data, domain=DOMAIN, localizer=coordinator.localizer):
             entities.append(
                 YeelightProEventEntity(
                     coordinator,
@@ -116,6 +116,7 @@ class YeelightProEventEntity(CoordinatorEntity[YeelightProCoordinator], EventEnt
         projections = project_events(
             device,
             domain=DOMAIN,
+            localizer=self.coordinator.localizer,
         )
         return next(
             (item for item in projections if item.component_id == self._component_id),

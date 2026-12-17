@@ -14,6 +14,7 @@ from homeassistant.components.cover import CoverDeviceClass
 from ..canonical.models import HADeviceInstanceModel
 from ..device_display import channel_name_label
 from ..identity import payload_entity_unique_id_prefix
+from ..localization import Localizer
 from ..utils import to_str
 from .common import (
     component_index,
@@ -57,17 +58,21 @@ class HACoverProjection:
     target_tilt_position_key: str | None = None
 
 
-def project_cover(device_payload: Mapping[str, Any], *, domain: str) -> HACoverProjection | None:
+def project_cover(
+    device_payload: Mapping[str, Any], *, domain: str, localizer: Localizer
+) -> HACoverProjection | None:
     """将协调器载荷投影为 Home Assistant cover 实体."""
-    covers = project_covers(device_payload, domain=domain)
+    covers = project_covers(device_payload, domain=domain, localizer=localizer)
     return covers[0] if covers else None
 
 
-def project_covers(device_payload: Mapping[str, Any], *, domain: str) -> list[HACoverProjection]:
+def project_covers(
+    device_payload: Mapping[str, Any], *, domain: str, localizer: Localizer
+) -> list[HACoverProjection]:
     """将协调器载荷投影为一个或多个 Home Assistant cover 实体."""
     instance = _load_instance(device_payload)
     if instance is None:
-        legacy = _project_legacy_cover(device_payload, domain=domain)
+        legacy = _project_legacy_cover(device_payload, domain=domain, localizer=localizer)
         return [legacy] if legacy is not None else []
 
     product_model = load_product_model(device_payload)
@@ -80,13 +85,14 @@ def project_covers(device_payload: Mapping[str, Any], *, domain: str) -> list[HA
             product_component=product_component(product_model, component.component_id),
             total=len(components),
             domain=domain,
+            localizer=localizer,
         )
         for component in components
     ]
 
 
 def _project_legacy_cover(
-    device_payload: Mapping[str, Any], *, domain: str
+    device_payload: Mapping[str, Any], *, domain: str, localizer: Localizer
 ) -> HACoverProjection | None:
     """兼容旧版扁平 curtain payload 的 cover 投影."""
     params = _params(device_payload)
@@ -107,7 +113,7 @@ def _project_legacy_cover(
     return _build_cover_projection(
         component_id="cover",
         unique_id=f"{unique_id_prefix}_{device_id}_cover",
-        name="窗帘",
+        name=localizer.text("entity_curtain"),
         available=payload_available(device_payload),
         state=params,
         device_info=project_payload_device_info(device_payload),
@@ -127,6 +133,7 @@ def _project_instance_cover(
     product_component: ComponentModel | None,
     total: int,
     domain: str,
+    localizer: Localizer,
 ) -> HACoverProjection:
     """投影单个 canonical curtain component."""
     params = _runtime_state(device_payload, instance, component)
@@ -140,7 +147,9 @@ def _project_instance_cover(
     return _build_cover_projection(
         component_id=component.component_id,
         unique_id=f"{unique_id_prefix}_{instance.device_id}_{component.component_id}",
-        name=_project_cover_name(component, total=total, device_payload=device_payload),
+        name=_project_cover_name(
+            component, total=total, device_payload=device_payload, localizer=localizer
+        ),
         available=available,
         state=params,
         device_info=project_payload_device_info(device_payload, instance),
@@ -296,16 +305,18 @@ def _project_cover_name(
     *,
     total: int,
     device_payload: Mapping[str, Any],
+    localizer: Localizer,
 ) -> str | None:
     """Return HA cover entity name, preserving single-cover compatibility."""
     if total <= 1 and _is_primary_cover_component(component):
-        return "窗帘"
+        return localizer.text("entity_curtain")
 
     index = component_index(component.component_id)
     if channel := channel_name_label(
         index=index,
         component=component,
         device_payload=device_payload,
+        localizer=localizer,
     ):
         return channel
 

@@ -52,7 +52,7 @@ def _iter_cover_entities(coordinator: YeelightProCoordinator) -> list["YeelightP
     covers: list[YeelightProCover] = []
     for device_key, device_data in coordinator.data.items():
         device_id = source_device_id(device_key, device_data)
-        projections = project_covers(device_data, domain=DOMAIN)
+        projections = project_covers(device_data, domain=DOMAIN, localizer=coordinator.localizer)
         _LOGGER.debug(
             "Cover candidates projected: device_id=%s projection_count=%d "
             "component_ids=%s",
@@ -103,7 +103,7 @@ class YeelightProCover(CoordinatorEntity[YeelightProCoordinator], CoverEntity):
         device = self.coordinator.get_device(self._device_id)
         if device is None:
             return None
-        projections = project_covers(device, domain=DOMAIN)
+        projections = project_covers(device, domain=DOMAIN, localizer=self.coordinator.localizer)
         if self._component_id is None:
             return projections[0] if projections else None
         return next(
@@ -117,7 +117,7 @@ class YeelightProCover(CoordinatorEntity[YeelightProCoordinator], CoverEntity):
         projection = self._projection
         if projection is not None:
             return projection.name
-        return "窗帘"
+        return self.coordinator.localizer.text("entity_curtain")
 
     @property
     def available(self) -> bool:

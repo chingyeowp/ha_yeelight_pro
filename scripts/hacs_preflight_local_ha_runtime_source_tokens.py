@@ -105,8 +105,8 @@ LOCAL_HA_RUNTIME_ADDITIONAL_SOURCE_TOKENS = {
     "custom_components/yeelight_pro/device_channels.py": {
         "channel_name_label": "friendly sub-entity channel label",
         "switch_channel_count_hint": "switch channel count inference",
-        "_CHANNEL_LABELS": "indexed switch channel label registry",
-        "_POSITIONAL_CHANNEL_LABELS": "physical switch position label registry",
+        "channel_button": "indexed switch channel label key",
+        "_POSITIONAL_CHANNEL_KEYS": "physical switch position label keys",
     },
     "custom_components/yeelight_pro/projector/property_control_ownership.py": {
         "MAIN_ENTITY_PROPS": "main entity property exclusion registry",

@@ -276,7 +276,7 @@ LOCAL_HA_RUNTIME_SOURCE_TOKENS = {
         "is_event_style_device": "sensor event-input filter helper",
     },
     "custom_components/yeelight_pro/projector/sensor_metadata.py": {
-        "SENSOR_LABELS": "registry-backed sensor metadata labels",
+        "SENSOR_COMPONENT_IDS": "registry-backed sensor component ids",
         "registry_sensor_spec": "registry-backed sensor spec helper",
         "sensor_entity_category": "sensor entity category helper",
     },

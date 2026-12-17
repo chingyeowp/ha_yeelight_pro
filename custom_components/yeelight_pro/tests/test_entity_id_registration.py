@@ -28,6 +28,7 @@ from custom_components.yeelight_pro.sensor import YeelightProSensor
 from custom_components.yeelight_pro.switch import YeelightProSwitch
 
 from .projection_helpers import projection_payload
+from .localization_helpers import CHINESE_LOCALIZER
 
 
 async def _registered_entity_id(
@@ -144,7 +145,7 @@ async def test_node_light_entity_id_does_not_repeat_house_name(
     assert hass.states.get(entity_id).attributes["friendly_name"] == expected_name
     candidate = next(
         c
-        for c in iter_topology_entity_candidates(mock_coordinator, analytics_enabled=False)
+        for c in iter_topology_entity_candidates(mock_coordinator, analytics_enabled=False, localizer=CHINESE_LOCALIZER)
         if c.unique_id == light.unique_id
     )
     assert candidate.name == light.name

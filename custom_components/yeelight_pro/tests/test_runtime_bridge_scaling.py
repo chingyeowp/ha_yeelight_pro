@@ -68,7 +68,7 @@ async def test_lan_runtime_update_rebuilds_scaled_canonical_state(
     }
     by_component = {
         projection.component_id: projection
-        for projection in project_sensors(refreshed, domain=DOMAIN)
+        for projection in project_sensors(refreshed, domain=DOMAIN, localizer=CHINESE_LOCALIZER)
     }
     assert by_component["current_power"].native_value == 120
     assert by_component["energy_consumption"].native_value == 25.0
@@ -128,7 +128,7 @@ async def test_lan_runtime_update_scales_temperature_humidity_raw_value(
     }
     by_component = {
         projection.component_id: projection
-        for projection in project_sensors(refreshed, domain=DOMAIN)
+        for projection in project_sensors(refreshed, domain=DOMAIN, localizer=CHINESE_LOCALIZER)
     }
     assert by_component["temperature"].native_value == 25.34
 

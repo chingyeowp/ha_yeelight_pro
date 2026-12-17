@@ -25,6 +25,7 @@ from .entity_category import device_entity_enabled_by_default, ha_entity_categor
 from .entity_errors import raise_service_error
 from .house_metadata import house_device_info
 from .identity import device_entity_unique_id, entity_unique_id
+from .localization import Localizer
 from .projector.property_controls import (
     HANumberControlProjection,
     project_number_controls,
@@ -70,7 +71,9 @@ def _iter_number_entities(coordinator: YeelightProCoordinator) -> list[NumberEnt
 
     for device_key, device_data in coordinator.data.items():
         device_id = source_device_id(device_key, device_data)
-        for projection in project_number_controls(device_data, domain=DOMAIN):
+        for projection in project_number_controls(
+            device_data, domain=DOMAIN, localizer=coordinator.localizer
+        ):
             entities.append(
                 YeelightProDeviceNumber(
                     coordinator,
@@ -83,7 +86,7 @@ def _iter_number_entities(coordinator: YeelightProCoordinator) -> list[NumberEnt
         group_id = _group_row_id(group)
         if group_id is None:
             continue
-        group_name = _group_row_name(group, group_id)
+        group_name = _group_row_name(group, group_id, localizer=coordinator.localizer)
         entities.append(
             YeelightProGroupBrightness(coordinator, group_id, group_name)
         )
@@ -127,7 +130,9 @@ class YeelightProDeviceNumber(CoordinatorEntity[YeelightProCoordinator], NumberE
         return next(
             (
                 item
-                for item in project_number_controls(device, domain=DOMAIN)
+                for item in project_number_controls(
+                    device, domain=DOMAIN, localizer=self._coordinator.localizer
+                )
                 if item.component_id == self._component_id
             ),
             None,
@@ -230,7 +235,7 @@ class _YeelightProGroupNumber(CoordinatorEntity[YeelightProCoordinator], NumberE
     """Yeelight Pro 灯组数值实体共享基类."""
 
     _attr_has_entity_name = True
-    _entity_suffix: str
+    _suffix_key: str
     _unique_kind: str
     _fallback_suffix: str
     _param_key: str
@@ -261,12 +266,13 @@ class _YeelightProGroupNumber(CoordinatorEntity[YeelightProCoordinator], NumberE
     def name(self) -> str:
         """返回灯组最新名称与控制后缀."""
         group = self._group
+        localizer = self._coordinator.localizer
         base_name = (
-            _group_row_name(group, self._group_id)
+            _group_row_name(group, self._group_id, localizer=localizer)
             if group is not None
             else self._group_name
         )
-        return f"{base_name} {self._entity_suffix}"
+        return f"{base_name} {localizer.text(self._suffix_key)}"
 
     @property
     def native_value(self) -> float | None:
@@ -309,7 +315,7 @@ class YeelightProGroupBrightness(_YeelightProGroupNumber):
     _attr_native_step = 1
     _attr_native_unit_of_measurement = "%"
     _attr_icon = "mdi:brightness-6"
-    _entity_suffix = "亮度"
+    _suffix_key = "group_brightness"
     _unique_kind = "group_brightness"
     _param_key = "l"
     _fallback_suffix = "brightness"
@@ -335,7 +341,7 @@ class YeelightProGroupColorTemp(_YeelightProGroupNumber):
     _attr_native_step = 100
     _attr_native_unit_of_measurement = "K"
     _attr_icon = "mdi:thermometer"
-    _entity_suffix = "色温"
+    _suffix_key = "group_color_temperature"
     _unique_kind = "group_color_temp"
     _param_key = "ct"
     _fallback_suffix = "color_temp"
@@ -360,12 +366,14 @@ def _group_row_id(group: Mapping[str, Any]) -> str | None:
     return None
 
 
-def _group_row_name(group: Mapping[str, Any], group_id: str) -> str:
+def _group_row_name(
+    group: Mapping[str, Any], group_id: str, *, localizer: Localizer
+) -> str:
     """从灯组载荷提取最新展示名称."""
     for key in ("name", "groupName", "group_name"):
         if isinstance(value := group.get(key), str) and value.strip():
             return value.strip()
-    return f"灯组 {group_id}"
+    return localizer.text("placeholder_group", id=group_id)
 
 
 def _find_group(coordinator: YeelightProCoordinator, group_id: str) -> dict[str, Any] | None:

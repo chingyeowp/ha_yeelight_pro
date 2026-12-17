@@ -15,6 +15,7 @@ from .core.device_structural_models import (
     is_weak_display_model_label,
 )
 from . import device_channels
+from .localization import Localizer
 from .utils import to_str
 
 _CATEGORY_LABELS = {
@@ -131,12 +132,14 @@ def channel_name_label(
     index: int | None,
     component: Any | None = None,
     device_payload: Mapping[str, Any] | None = None,
+    localizer: Localizer,
 ) -> str | None:
     """Return a readable sub-entity label for indexed controls."""
     return device_channels.channel_name_label(
         index=index,
         component=component,
         device_payload=device_payload,
+        localizer=localizer,
     )
 
 

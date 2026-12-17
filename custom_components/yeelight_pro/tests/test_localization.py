@@ -11,10 +11,11 @@ from custom_components.yeelight_pro.localization import (
     SIMPLIFIED_CHINESE,
     async_load_localizer,
     english_label,
+    option_key,
     translation_key,
 )
 
-from .localization_helpers import make_localizer
+from scripts.shipped_localizer import shipped_localizer
 
 
 @pytest.mark.parametrize(
@@ -71,12 +72,31 @@ async def test_snapshot_holds_both_languages(
 
 
 @pytest.mark.parametrize(
+    ("system_language", "expected"),
+    [("en", ["Forward", "Reverse"]), ("zh-Hans", ["正向", "反向"])],
+)
+async def test_loads_catalogued_option_names(
+    hass: HomeAssistant,
+    enable_custom_integrations: None,
+    system_language: str,
+    expected: list[str],
+) -> None:
+    """The snapshot also holds the option names of catalogued selects."""
+    hass.config.language = system_language
+
+    localizer = await async_load_localizer(hass)
+
+    assert [localizer.get(option_key("rd", code)) for code in ("0", "1")] == expected
+    assert shipped_localizer(localizer.language).get(option_key("rd", "1")) == expected[1]
+
+
+@pytest.mark.parametrize(
     ("language", "expected"),
     [(ENGLISH, "Xyz"), (SIMPLIFIED_CHINESE, "未知属性")],
 )
 def test_uncatalogued_identifier_label(language: str, expected: str) -> None:
     """English builds a label from the identifier; Chinese keeps Yeelight's text."""
-    localizer = make_localizer(language)
+    localizer = shipped_localizer(language)
 
     label = localizer.label("property_xyz", identifier="xyz", source_text="未知属性")
 
@@ -85,7 +105,7 @@ def test_uncatalogued_identifier_label(language: str, expected: str) -> None:
 
 def test_chinese_label_prefers_yeelight_text_over_the_translation() -> None:
     """Chinese systems keep Yeelight's own wording when it supplies one."""
-    localizer = make_localizer(SIMPLIFIED_CHINESE)
+    localizer = shipped_localizer(SIMPLIFIED_CHINESE)
 
     label = localizer.label("channel_button", identifier="button", source_text="一键")
 
@@ -94,7 +114,7 @@ def test_chinese_label_prefers_yeelight_text_over_the_translation() -> None:
 
 def test_english_label_never_uses_yeelight_chinese_text() -> None:
     """English systems use the translation even when Yeelight supplies Chinese."""
-    localizer = make_localizer(ENGLISH)
+    localizer = shipped_localizer(ENGLISH)
 
     label = localizer.label(
         "channel_button",
@@ -108,7 +128,7 @@ def test_english_label_never_uses_yeelight_chinese_text() -> None:
 
 def test_chinese_label_without_any_text_uses_the_identifier() -> None:
     """An uncatalogued item with no Yeelight text shows its identifier on zh-Hans."""
-    localizer = make_localizer(SIMPLIFIED_CHINESE)
+    localizer = shipped_localizer(SIMPLIFIED_CHINESE)
 
     assert localizer.label("property_xyz", identifier="xyz") == "xyz"
 

@@ -55,8 +55,8 @@ def _iter_switch_entities(coordinator: YeelightProCoordinator) -> list["Yeelight
     for device_key, device_data in coordinator.data.items():
         device_id = source_device_id(device_key, device_data)
         projections: list[_SwitchProjection] = [
-            *project_switches(device_data, domain=DOMAIN),
-            *project_switch_controls(device_data, domain=DOMAIN),
+            *project_switches(device_data, domain=DOMAIN, localizer=coordinator.localizer),
+            *project_switch_controls(device_data, domain=DOMAIN, localizer=coordinator.localizer),
         ]
         for projection in projections:
             switches.append(
@@ -99,8 +99,8 @@ class YeelightProSwitch(CoordinatorEntity[YeelightProCoordinator], SwitchEntity)
         if device is None:
             return None
         projections: list[_SwitchProjection] = [
-            *project_switches(device, domain=DOMAIN),
-            *project_switch_controls(device, domain=DOMAIN),
+            *project_switches(device, domain=DOMAIN, localizer=self.coordinator.localizer),
+            *project_switch_controls(device, domain=DOMAIN, localizer=self.coordinator.localizer),
         ]
         return next(
             (item for item in projections if item.component_id == self._component_id),

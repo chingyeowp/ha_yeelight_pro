@@ -28,7 +28,11 @@ def safe_entity_id_migration(
     *,
     current_entity_ids: set[str] | None,
 ) -> str | None:
-    """Return a safer entity_id only for early integration-generated names."""
+    """Return a safer entity_id only for early integration-generated names.
+
+    ``candidate`` carries the entity's Chinese name and the object id built
+    from it, whatever the system language is.
+    """
     if not _can_migrate_entity_id(registry_entry, candidate):
         return None
     domain = _registry_entry_domain(registry_entry)
@@ -139,7 +143,11 @@ def _has_legacy_property_marker(
     registry_entry: er.RegistryEntry,
     candidate: EntityCandidate,
 ) -> bool:
-    """Return true when an active helper still exposes old property labels."""
+    """Return true when an active helper still exposes old property labels.
+
+    The name checked is the candidate's Chinese name, not the stored
+    ``original_name``: that one turns English once an English system writes it.
+    """
     if not candidate.suggested_object_id:
         return False
     parsed = _property_from_helper_unique_id(getattr(registry_entry, "unique_id", None))
@@ -149,10 +157,7 @@ def _has_legacy_property_marker(
     markers = _legacy_property_markers(prop, full_name)
     if not markers:
         return False
-    texts = [
-        getattr(registry_entry, "entity_id", None),
-        getattr(registry_entry, "original_name", None),
-    ]
+    texts = [getattr(registry_entry, "entity_id", None), candidate.name]
     for text in texts:
         normalized = _normalized_words(text)
         if normalized and any(marker in normalized for marker in markers):

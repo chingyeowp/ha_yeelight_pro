@@ -9,9 +9,8 @@ Where each entry's text comes from:
 
 * zh-Hans property names: the trimmed descriptions in the ``docs/iot``
   property CSVs, which always win.
-* Other zh-Hans text: the Chinese tables still in the integration's Python
-  code (``translation_label_tables``), then the text already in
-  ``zh-Hans.json``.
+* Other zh-Hans text, including option names: the text already in
+  ``zh-Hans.json``, which is its only home.
 * English: the text already in ``en.json``. A key with no English yet gets a
   draft (a property's catalog ``full_name``, or words built from the key),
   printed so a reviewer rewrites it.
@@ -40,10 +39,6 @@ from custom_components.yeelight_pro.capabilities import iot_registry  # noqa: E4
 from custom_components.yeelight_pro.localization import (  # noqa: E402
     english_label,
     property_key,
-)
-from scripts.translation_label_tables import (  # noqa: E402
-    python_option_labels,
-    python_table_labels,
 )
 from scripts.translation_option_report import option_label_report  # noqa: E402
 
@@ -97,7 +92,7 @@ def _build_common(
     props = {property_key(spec.prop): spec for spec in iot_registry().properties}
     existing_zh = _kept(chinese.get("common", {}), set(props))
     existing_en = _kept(english.get("common", {}), set(props))
-    zh = {**existing_zh, **python_table_labels(), **csv_property_labels()}
+    zh = {**existing_zh, **csv_property_labels()}
     missing = sorted((set(props) | set(existing_en)) - set(zh))
     if missing:
         raise SystemExit(f"no zh-Hans text for {missing}; add it to zh-Hans.json")
@@ -114,7 +109,6 @@ def _build_states(
     chinese: Payload,
     drafted: list[str],
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    labels = python_option_labels()
     old_en = english.get("entity", {}).get("select", {})
     old_zh = chinese.get("entity", {}).get("select", {})
     en = {key: value for key, value in old_en.items() if not key.startswith(PROPERTY_PREFIX)}
@@ -125,7 +119,7 @@ def _build_states(
         zh_states = old_zh.get(key, {}).get("state", {})
         en[key], zh[key] = {"state": {}}, {"state": {}}
         for code in codes:
-            zh_text = labels.get((prop, code)) or zh_states.get(code)
+            zh_text = zh_states.get(code)
             if not zh_text:
                 raise SystemExit(f"no zh-Hans name for option {prop}={code}")
             zh[key]["state"][code] = zh_text

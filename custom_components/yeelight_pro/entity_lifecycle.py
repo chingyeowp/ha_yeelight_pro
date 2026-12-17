@@ -34,6 +34,7 @@ from .entity_lifecycle_metadata import (
 )
 from .entity_lifecycle_superseded import is_stale_helper_owned_by_active_main_entity
 from .identity import coordinator_identity_scope, entry_identity_alias_scopes
+from .localization import SIMPLIFIED_CHINESE
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -132,7 +133,16 @@ async def async_reconcile_entity_registry(
     coordinator: EntityLifecycleCoordinator,
 ) -> set[str]:
     """Record stale integration registry entries without mutating user registries."""
-    active_entity_candidates = collect_entity_candidates(coordinator)
+    localizer = coordinator.localizer
+    active_entity_candidates = collect_entity_candidates(coordinator, localizer=localizer)
+    # The entity_id migration targets the Chinese names on every language.
+    chinese_entity_candidates = (
+        active_entity_candidates
+        if localizer.is_chinese
+        else collect_entity_candidates(
+            coordinator, localizer=localizer.in_language(SIMPLIFIED_CHINESE)
+        )
+    )
     active_entity_keys = set(active_entity_candidates)
     (
         registry_entries,
@@ -158,6 +168,7 @@ async def async_reconcile_entity_registry(
         hass,
         registry_entries,
         active_entity_candidates,
+        chinese_entity_candidates,
     )
     disabled = _disable_stale_entries(hass, auto_disable_stale_entries)
     pending_stale_keys.difference_update(auto_disable_stale_entries)

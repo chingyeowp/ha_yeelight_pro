@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from custom_components.yeelight_pro.capabilities import iot_registry
 from custom_components.yeelight_pro.localization import property_key
 
 from .iot_registry_csv_helpers import csv_rows
@@ -25,19 +24,6 @@ def test_chinese_property_labels_match_iot_csv() -> None:
         prop: _display_description(description)
         for prop, description in descriptions.items()
     }
-
-
-def test_registry_uses_csv_descriptions_for_property_display_names() -> None:
-    """registry 属性展示名必须来自易来属性表描述，而不是英文内部名."""
-    registry = iot_registry()
-    descriptions = _property_descriptions_by_prop()
-
-    for prop in ("dd", "bp", "slisaon", "li", "run_speed"):
-        spec = registry.property_spec(prop)
-        assert spec is not None
-        assert spec.description == descriptions[prop]
-        assert spec.display_name == _display_description(descriptions[prop])
-        assert spec.display_name != spec.full_name
 
 
 def _property_descriptions_by_prop() -> dict[str, str]:

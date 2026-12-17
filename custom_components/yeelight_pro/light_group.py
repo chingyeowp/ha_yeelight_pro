@@ -70,7 +70,11 @@ class YeelightProGroupLight(CoordinatorEntity[YeelightProCoordinator], LightEnti
         group = self._group
         if group is None:
             return None
-        return str(group.get("name") or group.get("groupName") or f"灯组 {self._group_id}")
+        return str(
+            group.get("name")
+            or group.get("groupName")
+            or self.coordinator.localizer.text("placeholder_group", id=self._group_id)
+        )
 
     @property
     def device_info(self) -> DeviceInfo:

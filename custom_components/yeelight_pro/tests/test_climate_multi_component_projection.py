@@ -15,6 +15,7 @@ from custom_components.yeelight_pro.projector.property_controls import (
 from custom_components.yeelight_pro.projector.sensor import project_sensors
 
 from .projection_helpers import DOMAIN, projection_payload
+from .localization_helpers import CHINESE_LOCALIZER
 
 
 def multi_climate_payload() -> dict:
@@ -69,7 +70,7 @@ def multi_climate_payload() -> dict:
 
 def test_multi_climate_components_project_multiple_climates() -> None:
     """多温控组件应拆成多个 climate，而不是只保留第一个."""
-    projections = project_climates(multi_climate_payload(), domain=DOMAIN)
+    projections = project_climates(multi_climate_payload(), domain=DOMAIN, localizer=CHINESE_LOCALIZER)
 
     assert [item.name for item in projections] == ["空调控制器", "空调控制器"]
     assert [(item.component_id, item.current_temperature) for item in projections] == [
@@ -92,7 +93,7 @@ def test_multi_climate_components_project_multiple_climates() -> None:
     assert [item.target_temperature_key for item in projections] == ["1-actt", "2-actt"]
     assert [item.mode_key for item in projections] == ["1-acm", "2-acm"]
     assert [item.fan_mode_key for item in projections] == ["1-acf", "2-acf"]
-    first_climate = project_climate(multi_climate_payload(), domain=DOMAIN)
+    first_climate = project_climate(multi_climate_payload(), domain=DOMAIN, localizer=CHINESE_LOCALIZER)
     assert first_climate is not None
     assert first_climate.component_id == "air_conditioner_1"
 
@@ -101,7 +102,7 @@ def test_multi_climate_components_create_climate_candidates() -> None:
     """候选层必须保留每个温控组件，供 registry cleanup 正确对账."""
     candidates = [
         item
-        for item in iter_device_entity_candidates(multi_climate_payload())
+        for item in iter_device_entity_candidates(multi_climate_payload(), localizer=CHINESE_LOCALIZER)
         if item.platform == "climate"
     ]
 
@@ -121,8 +122,8 @@ def test_multi_climate_main_properties_do_not_duplicate_helper_entities() -> Non
     for component in payload["ha_device_instance"]["components"]:
         component["state"]["acdfltr"] = 80
 
-    numbers = project_number_controls(payload, domain=DOMAIN)
-    sensors = project_sensors(payload, domain=DOMAIN)
+    numbers = project_number_controls(payload, domain=DOMAIN, localizer=CHINESE_LOCALIZER)
+    sensors = project_sensors(payload, domain=DOMAIN, localizer=CHINESE_LOCALIZER)
 
     assert [
         (item.component_id, item.prop_id)

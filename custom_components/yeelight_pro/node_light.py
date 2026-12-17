@@ -84,7 +84,11 @@ class YeelightProNodeLight(CoordinatorEntity[YeelightProCoordinator], LightEntit
         if node is None:
             return None
         return node_light_entity_name(
-            self.coordinator, node, self._node_kind, self._node_id
+            self.coordinator,
+            node,
+            self._node_kind,
+            self._node_id,
+            localizer=self.coordinator.localizer,
         )
 
     @property

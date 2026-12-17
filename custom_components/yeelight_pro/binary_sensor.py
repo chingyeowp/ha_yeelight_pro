@@ -46,7 +46,7 @@ def _iter_binary_sensor_entities(
     binary_sensors: list[YeelightProBinarySensor] = []
     for device_key, device_data in coordinator.data.items():
         device_id = source_device_id(device_key, device_data)
-        projections = project_binary_sensors(device_data, domain=DOMAIN)
+        projections = project_binary_sensors(device_data, domain=DOMAIN, localizer=coordinator.localizer)
         for projection in projections:
             binary_sensors.append(
                 YeelightProBinarySensor(
@@ -97,6 +97,7 @@ class YeelightProBinarySensor(CoordinatorEntity[YeelightProCoordinator], BinaryS
         projections = project_binary_sensors(
             device,
             domain=DOMAIN,
+            localizer=self.coordinator.localizer,
         )
         return next(
             (item for item in projections if item.component_id == self._component_id),

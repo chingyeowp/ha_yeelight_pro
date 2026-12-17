@@ -46,7 +46,8 @@ async def async_setup_entry(
     loaded = hass.data[DOMAIN][config_entry.entry_id]
     coordinator: YeelightProCoordinator = loaded["coordinator"]
     analytics_entities = await async_setup_analytics_sensors(
-        loaded.get("analytics_coordinator")
+        loaded.get("analytics_coordinator"),
+        localizer=coordinator.localizer,
     )
     if analytics_entities:
         async_add_entities(analytics_entities)
@@ -69,6 +70,7 @@ def _iter_sensor_entities(coordinator: YeelightProCoordinator) -> list["Yeelight
         projections = project_sensors(
             device_data,
             domain=DOMAIN,
+            localizer=coordinator.localizer,
             hide_unknown_entities=coordinator.hide_unknown_entities,
         )
         for projection in projections:
@@ -114,6 +116,7 @@ class YeelightProSensor(CoordinatorEntity[YeelightProCoordinator], SensorEntity)
         projections = project_sensors(
             device,
             domain=DOMAIN,
+            localizer=self.coordinator.localizer,
             hide_unknown_entities=self.coordinator.hide_unknown_entities,
         )
         return next(

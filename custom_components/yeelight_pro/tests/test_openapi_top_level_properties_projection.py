@@ -10,6 +10,7 @@ from custom_components.yeelight_pro.projector.property_controls import (
 )
 
 from .openapi_subdevice_helpers import build_openapi_device, openapi_prop
+from .localization_helpers import CHINESE_LOCALIZER
 
 
 def test_top_level_light_sensor_config_properties_project_from_openapi_metadata() -> None:
@@ -60,10 +61,10 @@ def test_top_level_light_sensor_config_properties_project_from_openapi_metadata(
 
     candidates = {
         (item.platform, item.component_id, item.entity_category)
-        for item in iter_device_entity_candidates(device)
+        for item in iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER)
     }
-    numbers = {item.prop_id: item for item in project_number_controls(device, domain="yeelight_pro")}
-    switches = {item.prop_id: item for item in project_switch_controls(device, domain="yeelight_pro")}
+    numbers = {item.prop_id: item for item in project_number_controls(device, domain="yeelight_pro", localizer=CHINESE_LOCALIZER)}
+    switches = {item.prop_id: item for item in project_switch_controls(device, domain="yeelight_pro", localizer=CHINESE_LOCALIZER)}
 
     assert device["iot_category"] == "light_sensor"
     assert ("binary_sensor", "motion", None) in candidates
@@ -98,11 +99,11 @@ def test_top_level_registry_value_list_projects_select_without_product_schema() 
         }
     )
 
-    selects = {item.prop_id: item for item in project_select_controls(device, domain="yeelight_pro")}
-    numbers = {item.prop_id: item for item in project_number_controls(device, domain="yeelight_pro")}
+    selects = {item.prop_id: item for item in project_select_controls(device, domain="yeelight_pro", localizer=CHINESE_LOCALIZER)}
+    numbers = {item.prop_id: item for item in project_number_controls(device, domain="yeelight_pro", localizer=CHINESE_LOCALIZER)}
     candidates = {
         (item.platform, item.component_id, item.entity_category)
-        for item in iter_device_entity_candidates(device)
+        for item in iter_device_entity_candidates(device, localizer=CHINESE_LOCALIZER)
     }
 
     assert ("light", "light", None) in candidates
