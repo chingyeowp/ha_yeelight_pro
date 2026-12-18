@@ -106,7 +106,7 @@ class _YeelightProGroupNumber(
     @property
     def device_info(self) -> DeviceInfo:
         """返回关联的家庭设备信息."""
-        return house_device_info(self._coordinator)
+        return house_device_info(self._coordinator, localizer=self._coordinator.localizer)
 
 
 

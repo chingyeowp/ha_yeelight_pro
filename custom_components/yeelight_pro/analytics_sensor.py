@@ -142,6 +142,7 @@ class YeelightProAnalyticsSensor(
         )
         self._attr_translation_key = f"analytics_{description.key}"
         self._attr_name = localizer.text(analytics_key(description.key))
+        self._localizer = localizer
         self._english = localizer.english
         self._attr_icon = description.icon
         self._attr_device_class = description.device_class
@@ -156,7 +157,7 @@ class YeelightProAnalyticsSensor(
     @property
     def device_info(self) -> DeviceInfo:
         """返回关联的家庭设备信息。"""
-        return house_device_info(self.coordinator)
+        return house_device_info(self.coordinator, localizer=self._localizer)
 
     @property
     def available(self) -> bool:

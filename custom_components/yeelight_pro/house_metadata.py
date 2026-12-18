@@ -62,9 +62,9 @@ def house_device_identifiers(coordinator: Any) -> set[tuple[str, str]]:
     return {(DOMAIN, scoped_house_identifier(scope, house_id))}
 
 
-def house_device_info(coordinator: Any) -> DeviceInfo:
+def house_device_info(coordinator: Any, *, localizer: Localizer) -> DeviceInfo:
     """返回家庭级辅助实体交给 HA 的 device_info。"""
-    return DeviceInfo(**house_device_fields(coordinator, localizer=coordinator.localizer))
+    return DeviceInfo(**house_device_fields(coordinator, localizer=localizer))
 
 
 def house_name_from_choice(

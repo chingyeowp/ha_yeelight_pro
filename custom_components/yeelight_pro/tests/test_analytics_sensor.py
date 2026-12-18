@@ -12,7 +12,11 @@ from custom_components.yeelight_pro.analytics_sensor import (
 )
 from custom_components.yeelight_pro.core.analytics_coordinator import AnalyticsSnapshot
 from custom_components.yeelight_pro.identity import entry_identity_scope, scoped_entity_unique_id
-from .localization_helpers import CHINESE_LOCALIZER
+import pytest
+
+from custom_components.yeelight_pro.localization import Localizer
+
+from .localization_helpers import CHINESE_LOCALIZER, ENGLISH_LOCALIZER
 
 
 def test_analytics_sensors_expose_house_level_diagnostics() -> None:
@@ -191,3 +195,25 @@ def test_analytics_endpoint_health_reports_zero_without_fake_business_values() -
     assert sensors["alarm_total"].native_value is None
     assert sensors["energy_total"].native_value is None
     assert sensors["user_action_count"].native_value is None
+
+
+@pytest.mark.parametrize(
+    ("localizer", "model"),
+    [(ENGLISH_LOCALIZER, "Yeelight Pro home"), (CHINESE_LOCALIZER, "Yeelight Pro 家庭")],
+    ids=["en", "zh-Hans"],
+)
+def test_analytics_sensor_joins_the_house_device(localizer: Localizer, model: str) -> None:
+    """The analytics coordinator carries no localizer; the sensor's own one names the house."""
+    coordinator = SimpleNamespace(
+        data=None,
+        house_id=12345,
+        entry_data={"house_name": "星河暖居"},
+        houses=[],
+    )
+    sensor = YeelightProAnalyticsSensor(
+        coordinator, ANALYTICS_SENSOR_DESCRIPTIONS[0], localizer=localizer
+    )
+
+    device_info = sensor.device_info
+
+    assert (device_info["name"], device_info["model"]) == ("星河暖居", model)

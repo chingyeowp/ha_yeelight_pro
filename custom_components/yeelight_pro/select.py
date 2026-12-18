@@ -139,7 +139,7 @@ class YeelightProRoomSelect(_HouseSelect):
     @property
     def device_info(self) -> DeviceInfo:
         """关联到家庭设备."""
-        return house_device_info(self.coordinator)
+        return house_device_info(self.coordinator, localizer=self.coordinator.localizer)
 
     @property
     def options(self) -> list[str]:
@@ -193,7 +193,7 @@ class YeelightProGroupSelect(_HouseSelect):
     @property
     def device_info(self) -> DeviceInfo:
         """关联到家庭设备."""
-        return house_device_info(self.coordinator)
+        return house_device_info(self.coordinator, localizer=self.coordinator.localizer)
 
     @property
     def options(self) -> list[str]:
@@ -242,7 +242,7 @@ class YeelightProSceneSelect(_HouseSelect):
     @property
     def device_info(self) -> DeviceInfo:
         """关联到家庭设备."""
-        return house_device_info(self.coordinator)
+        return house_device_info(self.coordinator, localizer=self.coordinator.localizer)
 
     @property
     def options(self) -> list[str]:

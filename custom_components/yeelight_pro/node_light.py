@@ -108,7 +108,7 @@ class YeelightProNodeLight(
     @property
     def device_info(self) -> DeviceInfo:
         """返回关联的家庭设备信息。"""
-        return house_device_info(self.coordinator)
+        return house_device_info(self.coordinator, localizer=self.coordinator.localizer)
 
     @property
     def available(self) -> bool:
