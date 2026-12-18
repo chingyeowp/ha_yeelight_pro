@@ -4,14 +4,17 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from collections.abc import Mapping
-import re
 from typing import Any
 
-from .i18n_payloads import ENGLISH, SIMPLIFIED_CHINESE, DisplayText, ha_display_text
+from .i18n_payloads import SIMPLIFIED_CHINESE, DisplayText, ha_display_text
 from .report import VerificationReport
+from .storage_device_language import (
+    device_display_name,
+    orphaned_device_ids,
+    verify_device_display_language,
+)
 from .storage_entries import has_generated_house_placeholder
 
-CJK = re.compile(r"[\u3400-\u9fff\uff00-\uffef\u3000-\u303f]")
 # Raw Yeelight categories and HA platforms that leak through as a model.
 GENERIC_SOURCE_MODELS = frozenset({
     "binary_sensor",
@@ -68,14 +71,23 @@ def verify_device_registry_quality(
     *,
     entities: Iterable[Mapping[str, Any]] = (),
     display: DisplayText | None = None,
+    restored_by_entity_id: Mapping[str, bool] | None = None,
 ) -> None:
     """Verify source devices expose friendly metadata in HA's registry.
 
     Models and house helper names are expected in the checked HA's system
-    language: Chinese only on zh-Hans, English otherwise.
+    language: Chinese only on zh-Hans, English otherwise. With the running
+    HA's states, devices the gateway no longer reports are left out of the
+    model language check.
     """
     display = display or ha_display_text(None)
-    _verify_display_language(devices, display, report)
+    entities = list(entities)
+    orphaned = (
+        None
+        if restored_by_entity_id is None
+        else orphaned_device_ids(entities, restored_by_entity_id)
+    )
+    verify_device_display_language(devices, display, report, orphaned=orphaned)
     generic_models = _generic_models(display)
     source_devices = [device for device in devices if is_source_device(device)]
     if not source_devices:
@@ -87,7 +99,7 @@ def verify_device_registry_quality(
     blocking_devices = [
         device for device in source_devices if _requires_strict_metadata(device, entity_domains)
     ]
-    missing_name = sum(1 for device in blocking_devices if not _device_name(device))
+    missing_name = sum(1 for device in blocking_devices if not device_display_name(device))
     missing_model = sum(1 for device in blocking_devices if not device.get("model"))
     generic_model = sum(
         1 for device in blocking_devices if _is_generic_model(device, generic_models)
@@ -278,7 +290,7 @@ def _requires_strict_metadata(
 def _has_metadata_gap(device: Mapping[str, Any], generic_models: frozenset[str]) -> bool:
     """Return true when optional metadata is missing on diagnostic-only devices."""
     return (
-        not _device_name(device)
+        not device_display_name(device)
         or not device.get("model")
         or _is_generic_model(device, generic_models)
         or (not device.get("area_id") and not device.get("suggested_area"))
@@ -291,15 +303,6 @@ def _entity_domain(entity: Mapping[str, Any]) -> str | None:
     if not isinstance(entity_id, str) or "." not in entity_id:
         return None
     return entity_id.split(".", 1)[0]
-
-
-def _device_name(device: Mapping[str, Any]) -> str | None:
-    """Return the effective HA device display name."""
-    for key in ("name_by_user", "name"):
-        value = device.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-    return None
 
 
 def _is_generic_model(device: Mapping[str, Any], generic_models: frozenset[str]) -> bool:
@@ -318,34 +321,6 @@ def _generic_models(display: DisplayText) -> frozenset[str]:
     if SIMPLIFIED_CHINESE in display.languages:
         models.update(LEGACY_CHINESE_GENERIC_MODELS)
     return frozenset(models)
-
-
-def _verify_display_language(
-    devices: Iterable[Mapping[str, Any]],
-    display: DisplayText,
-    report: VerificationReport,
-) -> None:
-    """Fail models and default house names that are not in the system language."""
-    if display.languages == (ENGLISH,):
-        chinese_models = sum(
-            1
-            for device in devices
-            if isinstance(model := device.get("model"), str) and CJK.search(model)
-        )
-        if chinese_models:
-            report.fail(
-                "device registry models are in Chinese on an English system: "
-                f"{chinese_models}"
-            )
-    other_house_names = display.other_texts(("common", "placeholder_default_home"))
-    wrong_house_names = sum(
-        1 for device in devices if _device_name(device) in other_house_names
-    )
-    if wrong_house_names:
-        report.fail(
-            "device registry house helper names are not in the system language "
-            f"({'/'.join(display.languages)}): {wrong_house_names}"
-        )
 
 
 def _has_runtime_model_id(device: Mapping[str, Any]) -> bool:
