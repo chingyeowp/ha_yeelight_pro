@@ -23,6 +23,10 @@ All notable changes to the Yeelight Pro integration will be documented in this f
   sends a small request after 60 seconds of silence, and reconnects only
   if the gateway does not answer within 10 seconds. A gateway that loses
   power is now detected in about a minute instead of 11.
+- Mark battery level sensors as batteries in Home Assistant, in both cloud
+  and LAN Gateway Mode. They had no device class, so Home Assistant did not
+  show them as batteries or list them with other battery levels. Scene
+  panels such as the E-Series 6-key panel were affected.
 
 ## [2.0.0] - 2026-12-18
 
