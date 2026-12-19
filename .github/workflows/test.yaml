@@ -2,9 +2,9 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, my-home]
   pull_request:
-    branches: [main]
+    branches: [main, my-home]
   workflow_dispatch:
 
 permissions:
