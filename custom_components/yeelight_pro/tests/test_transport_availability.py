@@ -197,7 +197,9 @@ async def test_lan_drop_and_reconnect_flip_entities(hass, monkeypatch) -> None:
     coordinator = _coordinator(hass, cloud=False)
     light = YeelightProGroupLight(coordinator, "g1")
     wakeups: list[bool] = []
-    coordinator.async_add_listener(lambda: wakeups.append(light.available))
+    remove_listener = coordinator.async_add_listener(
+        lambda: wakeups.append(light.available)
+    )
     gateway = _Gateway()
     runtime = LanGatewayRuntime("gateway", open_connection=gateway.open_connection)
     await runtime.async_start(coordinator.async_handle_lan_payload)
@@ -214,6 +216,7 @@ async def test_lan_drop_and_reconnect_flip_entities(hass, monkeypatch) -> None:
         await _until(lambda: wakeups == [False, True])
         assert light.available is True
     finally:
+        remove_listener()
         await runtime.async_stop()
 
 
@@ -223,7 +226,9 @@ async def test_hybrid_stays_available_while_either_transport_works(hass) -> None
     coordinator = _coordinator(hass, cloud=True)
     light = YeelightProGroupLight(coordinator, "g1")
     wakeups: list[bool] = []
-    coordinator.async_add_listener(lambda: wakeups.append(light.available))
+    remove_listener = coordinator.async_add_listener(
+        lambda: wakeups.append(light.available)
+    )
     gateway = _Gateway()
     runtime = LanGatewayRuntime("gateway", open_connection=gateway.open_connection)
     await runtime.async_start(coordinator.async_handle_lan_payload)
@@ -242,6 +247,7 @@ async def test_hybrid_stays_available_while_either_transport_works(hass) -> None
         coordinator.last_update_success = False
         assert light.available is False  # both transports down
     finally:
+        remove_listener()
         await runtime.async_stop()
 
 
