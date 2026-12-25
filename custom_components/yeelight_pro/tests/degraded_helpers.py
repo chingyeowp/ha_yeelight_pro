@@ -153,6 +153,7 @@ def make_private_entry(hass: HomeAssistant) -> MockConfigEntry:
             "access_token": "test_token",
             "house_id": HOUSE_ID,
         }),
+        options={CONF_LIVE_UPDATES: False},
     )
     entry.add_to_hass(hass)
     return entry

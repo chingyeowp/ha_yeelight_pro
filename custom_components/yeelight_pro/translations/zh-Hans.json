@@ -104,7 +104,7 @@
     "step": {
       "init": {
         "title": "Yeelight Pro 选项",
-        "description": "请选择要配置的选项。云端模式不会显示本地网关配置。",
+        "description": "请选择要配置的选项。",
         "menu_options": {
           "general": "通用设置",
           "cloud_devices": "真实设备选择",
@@ -113,7 +113,7 @@
       },
       "general": {
         "title": "Yeelight Pro 通用设置",
-        "description": "调整轮询、调试和云端实时更新设置。云端模式不包含本地网关配置；设备导入过滤请返回上一级选择专用向导。",
+        "description": "调整轮询、调试、实时更新和本地网关设置。本地网关控制适合由一个网关连接全部设备的家庭：网关连接时，控制命令发给网关而不经过云端。地址留空时自动查找网关。",
         "data": {
           "scan_interval": "轮询间隔（秒）",
           "debug_mode": "启用调试服务",

@@ -104,7 +104,7 @@
     "step": {
       "init": {
         "title": "Yeelight Pro Options",
-        "description": "Choose what to configure. Cloud mode does not show local gateway settings.",
+        "description": "Choose what to configure.",
         "menu_options": {
           "general": "General settings",
           "cloud_devices": "Real device picker",
@@ -113,7 +113,7 @@
       },
       "general": {
         "title": "Yeelight Pro General Settings",
-        "description": "Adjust polling, debug, and cloud live update settings. Cloud mode does not include local gateway settings; return to the previous step to configure device import filtering with the dedicated wizard.",
+        "description": "Adjust polling, debug, live update, and local gateway settings. Local gateway control suits a home where one gateway serves every device: while the gateway is connected, commands go to it instead of the cloud. Leave the address empty to find the gateway automatically.",
         "data": {
           "scan_interval": "Polling interval (seconds)",
           "debug_mode": "Enable debug services",
