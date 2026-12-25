@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from .core.home_layout import NODE_COLLECTIONS, row_id
+from .core.home_layout import row_id, rows
 from .house_metadata import house_device_fields
 from .identity import scoped_entity_unique_id
 from .localization import Localizer, node_key
@@ -27,13 +27,7 @@ _NODE_ICONS = {
 
 def iter_topology_node_rows(coordinator: Any, node_kind: str) -> Iterable[Mapping[str, Any]]:
     """Return cached topology rows for one supported node kind."""
-    collection = NODE_COLLECTIONS.get(node_kind)
-    if collection is None:
-        return ()
-    rows = getattr(coordinator, collection, None)
-    if not isinstance(rows, list):
-        return ()
-    return (row for row in rows if isinstance(row, Mapping))
+    return rows(coordinator, node_kind)
 
 
 def topology_node_id(row: Mapping[str, Any], node_kind: str) -> str | None:
