@@ -28,6 +28,7 @@ from .coordinator_controls import (
     _store_group_update,
 )
 from .device_payload import DevicePayloadBuilder
+from .event_transports import EventTransportMatcher
 from .exceptions import AuthenticationError, ConnectionError, safe_error_summary
 from .group_rows import GroupRowsApplier, GroupWriteHold
 from .lan_control import lan_runtime_available
@@ -87,6 +88,7 @@ class YeelightProCoordinator(
         self.houses: list[dict[str, Any]] = []
         self.scenes: list[dict[str, Any]] = []
         self._lan_topology_nodes: list[Any] = []
+        self.expect_initial_lan_topology = False
         self._lan_grouped = LanGroupedDevices()
         self.analytics_enabled = False
         self.analytics_data: Any | None = None
@@ -95,6 +97,7 @@ class YeelightProCoordinator(
         self._runtime_state = RuntimeStateStore()
         self._group_write_hold = GroupWriteHold()
         self._push_event_deduper = RuntimeEventDeduper()
+        self._event_transports = EventTransportMatcher()
         self.last_push_property_summary = RuntimePropertyUpdateSummary()
         self.last_push_event_count = 0
         self._topology_tracker = TopologyTracker()
