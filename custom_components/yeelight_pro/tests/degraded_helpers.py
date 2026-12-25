@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable, Iterator, Mapping
 from contextlib import contextmanager
 from typing import Any
@@ -14,11 +15,13 @@ from custom_components.yeelight_pro.const import (
     CONF_LIVE_UPDATES,
     CONF_LOCAL_GATEWAY_CONTROL,
     CONF_LOCAL_GATEWAY_HOST,
+    DOMAIN,
 )
 from custom_components.yeelight_pro.core.exceptions import ConnectionError as CloudUnavailable
+from custom_components.yeelight_pro.entry_migration import normalize_entry_data
 from custom_components.yeelight_pro.lan_runtime_health import LanRuntimeHealth
 
-from .node_device_helpers import GROUP, ROOM, cloud_client, make_home_client
+from .node_device_helpers import GROUP, HOUSE_ID, ROOM, cloud_client, make_home_client
 from .node_member_helpers import lamp
 
 LAMP_ID = 1
@@ -53,6 +56,7 @@ class FakeGateway:
         self.health = LanRuntimeHealth()
         self.on_connection_change: Callable[[], None] | None = None
         self.start_errors: list[Exception] = []
+        self.connecting: asyncio.Event | None = None
         self.starts = 0
         self.stops = 0
         self.sent: list[Mapping[str, Any]] = []
@@ -74,6 +78,8 @@ class FakeGateway:
         self.starts += 1
         if self.start_errors:
             raise self.start_errors.pop(0)
+        if self.connecting is not None:
+            await self.connecting.wait()
         self._callback = callback
         self.health.running = self.health.connected = True
 
@@ -136,6 +142,43 @@ def turn_control_on(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     )
 
 
+def make_private_entry(hass: HomeAssistant) -> MockConfigEntry:
+    """Return a Private entry, whose sign-in prompt asks for a token and needs no network."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        entry_id="entry_1",
+        data=normalize_entry_data({
+            "connection_mode": "private",
+            "private_domain": "https://192.0.2.20:8080",
+            "access_token": "test_token",
+            "house_id": HOUSE_ID,
+        }),
+    )
+    entry.add_to_hass(hass)
+    return entry
+
+
+@contextmanager
+def fast_background_checks() -> Iterator[None]:
+    """Shorten the cloud check, the gateway retry and the waits for its first frames."""
+    package = "custom_components.yeelight_pro"
+    with (
+        patch(f"{package}.startup_fallback.CLOUD_RECOVERY_POLL_SECONDS", 0.01),
+        patch(f"{package}.entry_setup.GATEWAY_RETRY_SECONDS", 0.01),
+        patch(f"{package}.lan_first_frames.TOPOLOGY_READY_TIMEOUT", 0.05),
+        patch(f"{package}.lan_first_frames.STATE_READY_TIMEOUT", 0.05),
+        patch(f"{package}.lan_first_frames.ROOMS_READY_TIMEOUT", 0.05),
+    ):
+        yield
+
+
+async def until(condition: Callable[[], bool]) -> None:
+    """Wait for background work to reach ``condition``."""
+    async with asyncio.timeout(3):
+        while not condition():
+            await asyncio.sleep(0.01)
+
+
 async def start_degraded(
     hass: HomeAssistant, entry: MockConfigEntry, gateway: FakeGateway
 ) -> AsyncMock:
@@ -143,9 +186,7 @@ async def start_degraded(
     turn_control_on(hass, entry)
     client = make_whole_home_client()
     client.check_health.side_effect = CloudUnavailable("down")
-    with cloud_client(client), gateway_runtime(gateway), patch(
-        "custom_components.yeelight_pro.async_schedule_cloud_recovery"
-    ):
+    with cloud_client(client), gateway_runtime(gateway):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return client

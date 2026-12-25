@@ -37,6 +37,7 @@ from .const import (
     DEFAULT_CLOUD_REGION,
 )
 from .entry_migration import normalize_entry_data
+from .registry_freeze import is_entry_degraded
 
 
 class _ReauthFlowProtocol(Protocol):
@@ -208,12 +209,16 @@ def _update_entry_and_abort(
 
     The reload is scheduled explicitly: reauth usually starts after setup failed
     with an auth error, when no update listener exists yet, and the listener
-    ignores token-only changes anyway. An entry that is not loaded is reloaded
-    even when the credentials are unchanged, so re-entering a token that works
-    again brings the integration back.
+    ignores token-only changes anyway. An entry that is not loaded, or runs from
+    its gateway only, is reloaded even when the credentials are unchanged, so
+    re-entering a token that works again brings the integration back.
     """
     changed = flow.hass.config_entries.async_update_entry(entry, data=new_data)
-    if changed or entry.state is not ConfigEntryState.LOADED:
+    if (
+        changed
+        or entry.state is not ConfigEntryState.LOADED
+        or is_entry_degraded(flow.hass, entry.entry_id)
+    ):
         flow.hass.config_entries.async_schedule_reload(entry.entry_id)
     return flow.async_abort(reason="reauth_successful")
 
