@@ -8,7 +8,7 @@ private deployment, and LAN gateway connection modes through one config flow.
 
 ## Current Status
 
-- Current release: `v2.0.2`, with the HACS zip asset `yeelight_pro.zip`
+- Current release: `v2.0.3`, with the HACS zip asset `yeelight_pro.zip`
 - Available in the HACS default repository — search **Yeelight Pro** in HACS
   (tracking PR [#8516](https://github.com/hacs/default/pull/8516))
 - Custom repository path remains available for early access to unreleased
@@ -366,5 +366,3 @@ welcome here—and your next contribution may be the next line on this wall. �
 
 New contributions are welcome. Please read [Development](#development) before
 opening a pull request.
-
-[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)

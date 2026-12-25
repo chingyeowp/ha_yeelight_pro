@@ -8,7 +8,7 @@ Pro 家庭、设备、网关、情景和运行时诊断。它通过同一个配�
 
 ## 当前状态
 
-- 当前版本：`v2.0.2`，已提供 HACS zip 资产 `yeelight_pro.zip`
+- 当前版本：`v2.0.3`，已提供 HACS zip 资产 `yeelight_pro.zip`
 - 已收录 HACS 默认仓库（HACS PR
   [#8516](https://github.com/hacs/default/pull/8516)，2026-07-31 合入）
 - 仍可在 HACS 中把本仓库添加为自定义集成仓库，提前体验未发布构建
@@ -278,5 +278,3 @@ MIT License
 个名字。🚀
 
 欢迎新的贡献，提交 Pull Request 前请先阅读[开发](#开发)。
-
-[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
