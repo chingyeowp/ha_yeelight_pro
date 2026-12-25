@@ -217,9 +217,10 @@ Open the integration options to configure:
 - Live updates: cloud/private entries use the explicit `live_updates`
   WebSocket runtime. Polling remains the default full-state refresh path.
 - Private push URL: private entries can override the WebSocket push endpoint
-- Local gateway control: turns on the gateway connection and sets its host and
-  port, in every connection mode; off by default. On cloud and private entries
-  it suits a home where one gateway serves every device
+- Local gateway control: Cloud and Private entries can enable the optional gateway
+  connection, which is off by default. It suits a home where one gateway serves
+  every device. LAN-only entries always start the LAN runtime and default to
+  gateway control on. All modes let you set the gateway host and port.
 - LAN availability grace: LAN entries choose how long entities stay available
   after the gateway connection drops (0-600 seconds, default 30). Set 0 to mark
   entities unavailable as soon as the socket closes
@@ -283,8 +284,8 @@ entry. The result comes back as a service response (`return_response: true`).
 - Cloud event notifications use the explicit `live_updates` WebSocket runtime.
   Private deployment entries use the same runtime with an optional private push
   URL. Polling remains the default full-state refresh path.
-- LAN gateway control is available in every connection mode and is controlled
-  by the `local_gateway_control` option. While the gateway is connected, commands
+- The `local_gateway_control` option enables the optional LAN runtime for Cloud
+  and Private entries. LAN-only entries always start it. While the gateway is connected, commands
   go to it and are not retried through the cloud. While it is not connected,
   cloud and private entries send commands to the cloud.
 - A cloud or private entry with that option on can start from its gateway while

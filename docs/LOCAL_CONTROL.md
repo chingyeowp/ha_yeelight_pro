@@ -19,8 +19,8 @@
 - 轮询是默认全量状态刷新路径，默认间隔来自 `scan_interval`。
 - 纯局域网网关 entry 不轮询，状态完全由网关推送驱动，`scan_interval` 不生效。
 - Cloud/private entry 可通过 `live_updates` 使用 WebSocket 事件通知。
-- 三种连接模式的 entry 都可在通用设置中打开 `local_gateway_control`，默认关闭。
-- 打开该选项且未配置 host 时，会按局域网协议进行一次 UDP discovery fallback，再尝试建立 TCP 会话。
+- Cloud 和 Private entry 可在通用设置中打开 `local_gateway_control`，默认关闭。纯局域网 entry 默认开启本地网关控制。
+- Cloud 和 Private entry 打开该选项且未配置 host 时，会按局域网协议进行一次 UDP discovery fallback，再尝试建立 TCP 会话。
 - 同一次按键可能同时由云端推送和网关上报，集成只触发一个事件。
 - Push/LAN 属性更新进入 runtime bridge 后，会按产品 schema 重新构建 canonical runtime state，避免绕过 schema-aware 状态转换。
 
@@ -40,7 +40,7 @@
 
 ## 本地网关边界
 
-- 当前 LAN runtime 只在打开 `local_gateway_control` 的 entry 上运行。
+- Cloud 和 Private entry 仅在打开 `local_gateway_control` 时启动 LAN runtime。纯局域网 entry 总会启动 LAN runtime。
 - 网关不提供灯组内灯具所在的房间。LAN entry 上这些灯没有区域，需要在 Home Assistant 中手动指定一次，之后会保留。
 - 网关不提供家庭节点，因此 LAN entry 没有全屋灯。
 - 网关也不提供房间的开关状态。房间灯的开关由房间内的灯和灯组推算，有一盏亮即为开。
