@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import MagicMock
+
 import pytest
 
 from homeassistant.data_entry_flow import FlowResultType
@@ -311,6 +313,7 @@ async def test_options_flow_device_filter_wizard_requires_reload(
 async def test_options_flow_confirm_without_pending_returns_init(mock_config_entry) -> None:
     """直接访问确认步骤时应回到初始菜单，避免保存空 options."""
     flow = YeelightProOptionsFlow(mock_config_entry)
+    flow.hass = MagicMock(data={})
 
     result = await flow.async_step_confirm_runtime({})
 

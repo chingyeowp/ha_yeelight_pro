@@ -170,6 +170,9 @@
           "device_import_filter_include_devices": "Devices"
         }
       }
+    },
+    "abort": {
+      "cloud_unavailable": "The cloud is unreachable and the integration runs from the local gateway, which does not list every device. Edit the device filter after the cloud connection returns."
     }
   },
   "selector": {

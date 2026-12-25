@@ -31,6 +31,7 @@ from .lan_runtime_start import async_start_lan_runtime
 from .localization import async_load_localizer
 from .lan_runtime_endpoints import LAN_ENDPOINT_GATEWAY, endpoint_kind_from_product_id
 from .oauth_refresh import release_entry_refresh_lock
+from .registry_freeze import is_cloud_degraded
 from .repair_issues import async_create_topology_changed_issue
 from .runtime_options import (
     async_options_updated,
@@ -234,6 +235,8 @@ async def async_run_registry_maintenance(
     coordinator: YeelightProCoordinator,
 ) -> None:
     """Synchronize HA device/entity registry metadata for the loaded entry."""
+    if is_cloud_degraded(coordinator):
+        return
     await async_sync_gateway_devices(hass, entry, coordinator)
     await async_reconcile_entity_registry(hass, entry, coordinator)
 
@@ -243,6 +246,8 @@ async def async_post_manual_refresh(
     coordinator: YeelightProCoordinator,
 ) -> None:
     """Run registry maintenance and topology repairs after a manual refresh."""
+    if is_cloud_degraded(coordinator):
+        return
     hass = coordinator.hass
     previous_generation = coordinator.topology_generation
     await async_run_registry_maintenance(hass, entry, coordinator)
@@ -282,7 +287,8 @@ def setup_topology_listener(
                 previous_generation=previous_generation,
             )
 
-    entry.async_on_unload(coordinator.async_add_listener(_schedule_topology_sync))
+    if not is_cloud_degraded(coordinator):
+        entry.async_on_unload(coordinator.async_add_listener(_schedule_topology_sync))
     entry.async_on_unload(entry.add_update_listener(async_options_updated))
 
 

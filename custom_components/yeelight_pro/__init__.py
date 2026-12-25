@@ -65,6 +65,7 @@ from .oauth_refresh import (
 from .repair_issues import (
     async_delete_topology_changed_issues,
 )
+from .registry_freeze import is_cloud_degraded
 from .refresh_service import async_register_refresh_service
 from .registry_cleanup_service import async_register_registry_cleanup_service
 from .runtime_options import entry_options as _entry_options
@@ -314,7 +315,7 @@ async def async_remove_config_entry_device(
 
     loaded = hass.data.get(DOMAIN, {}).get(config_entry.entry_id)
     coordinator = loaded.get("coordinator") if isinstance(loaded, Mapping) else None
-    if not isinstance(coordinator, YeelightProCoordinator):
+    if not isinstance(coordinator, YeelightProCoordinator) or is_cloud_degraded(coordinator):
         return False
 
     active_identifiers = _active_device_identifiers(coordinator)

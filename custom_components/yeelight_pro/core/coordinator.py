@@ -51,6 +51,9 @@ class YeelightProCoordinator(
 ):
     """Yeelight Pro 数据协调器."""
 
+    # 云端不可用、条目仅靠网关启动时为 True；读取方使用 is_cloud_degraded。
+    cloud_degraded: bool = False
+
     def __init__(
         self,
         hass: HomeAssistant,

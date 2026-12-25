@@ -170,6 +170,9 @@
           "device_import_filter_include_devices": "设备"
         }
       }
+    },
+    "abort": {
+      "cloud_unavailable": "云端暂时无法连接，集成正通过网关运行，设备列表不完整。请在云端恢复后再修改设备过滤。"
     }
   },
   "selector": {

@@ -154,9 +154,12 @@ def options_confirm_schema() -> vol.Schema:
     return vol.Schema({})
 
 
-def menu_options(entry: object) -> list[str]:
-    """返回主菜单步骤 ID，由前端按当前用户语言翻译标签."""
-    if options_support_device_filter(entry):
+def menu_options(entry: object, *, degraded: bool = False) -> list[str]:
+    """返回主菜单步骤 ID，由前端按当前用户语言翻译标签.
+
+    仅靠网关运行时设备列表不完整，因此不提供设备过滤步骤。
+    """
+    if not degraded and options_support_device_filter(entry):
         if _entry_connection_mode(entry) == CONNECTION_MODE_CLOUD:
             return ["general", "cloud_devices", "filter_categories"]
         return ["general", "filter_categories"]

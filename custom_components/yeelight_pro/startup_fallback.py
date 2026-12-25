@@ -53,6 +53,7 @@ def mark_coordinator_lan_only(coordinator: Any) -> None:
     recovery probe reloads the entry, so a timer tick would only make every
     entity recalculate its unchanged state.
     """
+    coordinator.cloud_degraded = True
     coordinator.client = None
     coordinator.update_interval = None
     coordinator.last_update_success = True
