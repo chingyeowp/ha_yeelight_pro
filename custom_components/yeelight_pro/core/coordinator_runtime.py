@@ -26,6 +26,7 @@ from .runtime_bridge import (
     RuntimePropertyUpdateSummary,
     property_updates_from_adapter,
 )
+from .event_transports import EventTransportMatcher
 from .lan_grouped_devices import LanGroupedDevices
 from .lan_topology_payload import build_lan_topology_payloads
 from .group_rows import GroupWriteHold
@@ -52,6 +53,7 @@ class _RuntimeCoordinator(Protocol):
     _runtime_state: RuntimeStateStore
     _group_write_hold: GroupWriteHold
     _push_event_deduper: RuntimeEventDeduper
+    _event_transports: EventTransportMatcher
     last_push_property_summary: RuntimePropertyUpdateSummary
     last_push_event_count: int
     _device_payload_builder: Any
@@ -96,8 +98,9 @@ class CoordinatorRuntimeMixin:
             self.async_update_listeners(bridge.last_apply_summary.affected_contexts)
 
         event_payloads = bridge.resolve_event_payloads(push_event_payloads(payload))
+        new_payloads = self._push_event_deduper.filter_new_payloads(event_payloads)
         events = await bridge.dispatch_event_payloads(
-            self._push_event_deduper.filter_new_payloads(event_payloads)
+            self._event_transports.first_reports("cloud", new_payloads, self.get_device)
         )
         self.last_push_event_count = len(events)
         return events
@@ -164,7 +167,11 @@ class CoordinatorRuntimeMixin:
             full = inventory_changed or scene_changed
             self.async_update_listeners(None if full else contexts)
 
-        return await bridge.dispatch_event_payloads(lan_event_payloads(payload))
+        return await bridge.dispatch_event_payloads(
+            self._event_transports.first_reports(
+                "gateway", lan_event_payloads(payload), self.get_device
+            )
+        )
 
     async def async_refresh_from_lan_topology(
         self: _RuntimeCoordinator,
