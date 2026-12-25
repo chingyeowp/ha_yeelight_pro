@@ -167,3 +167,19 @@ async def test_entry_that_hears_only_its_gateway_fires_once(
     await presses.gateway()
 
     assert presses.fired == ["button_1"]
+
+
+async def test_unknown_report_preserves_exact_button_matches(presses: _Presses) -> None:
+    await presses.gateway(1)
+    await presses.gateway(2)
+    await presses.cloud(params={})
+    await presses.cloud()
+
+    assert presses.fired == ["button_1", "button_2"]
+
+
+async def test_unknown_cloud_press_cannot_hide_gateway_button(presses: _Presses) -> None:
+    await presses.cloud(params={})
+    await presses.gateway(2)
+
+    assert presses.fired == ["node_type_2", "button_2"]

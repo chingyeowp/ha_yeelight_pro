@@ -18,7 +18,6 @@ from homeassistant.helpers import (
 
 from custom_components.yeelight_pro import async_remove_config_entry_device
 from custom_components.yeelight_pro.const import DOMAIN
-from custom_components.yeelight_pro.ha_registry_compat import method_supports
 from custom_components.yeelight_pro.registry_cleanup_service import ERROR_ENTRY_DEGRADED
 from custom_components.yeelight_pro.registry_freeze import is_cloud_degraded
 
@@ -31,15 +30,10 @@ from .degraded_helpers import (
     start_degraded,
 )
 from .lan_fixture_house import async_setup_fixture_house
-from .node_device_helpers import make_cloud_entry, registered, set_up, unique_id
+from .node_device_helpers import add_house_device, make_cloud_entry, registered, set_up, unique_id
 from .registry_cleanup_service_helpers import admin_context, call_cleanup_registry
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
-
-needs_physical_devices = pytest.mark.skipif(
-    not method_supports(dr.DeviceRegistry.async_get_or_create, "model_id"),
-    reason="this Home Assistant rejects the model_id of every physical device",
-)
 
 
 def _registries(hass: HomeAssistant, entry: Any) -> tuple[Any, ...]:
@@ -96,7 +90,6 @@ async def test_registered_group_and_room_lights_work_from_the_gateway(
     assert [(node["id"], node["set"]) for node in gateway.sent] == [(3001, {"p": False})]
 
 
-@needs_physical_devices
 async def test_registered_lamp_works_from_the_gateway(hass: HomeAssistant) -> None:
     gateway = FakeGateway()
     entry, _ = await _healthy_then_degraded(hass, gateway)
@@ -206,3 +199,24 @@ async def test_lan_entry_still_maintains_its_registries(hass: HomeAssistant) -> 
 def test_a_coordinator_without_the_flag_is_not_degraded() -> None:
     assert not is_cloud_degraded(MagicMock())
     assert not is_cloud_degraded(None)
+
+
+async def test_enabled_legacy_room_keeps_house_device_during_outage(hass: HomeAssistant) -> None:
+    entry = make_cloud_entry(hass)
+    house = add_house_device(hass, entry)
+    registry = er.async_get(hass)
+    room = registry.async_get_or_create(
+        "light", DOMAIN, unique_id(entry, "room", 201, "light"),
+        config_entry=entry, device_id=house.id, disabled_by=er.RegistryEntryDisabler.USER,
+    )
+    await set_up(hass, entry, make_whole_home_client())
+    assert registered(hass, "light", room.unique_id).device_id == house.id
+    await hass.config_entries.async_unload(entry.entry_id)
+    registry.async_update_entity(room.entity_id, disabled_by=None)
+    before = _registries(hass, entry)
+
+    await start_degraded(hass, entry, FakeGateway())
+
+    assert hass.states.get(room.entity_id) is not None
+    assert _registries(hass, entry) == before
+    assert registered(hass, "light", room.unique_id).device_id == house.id

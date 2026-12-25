@@ -12,7 +12,7 @@ from typing import Any, TypeVar
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.entity import Entity
 
 from .const import DOMAIN
@@ -26,6 +26,19 @@ def is_cloud_degraded(coordinator: Any) -> bool:
     Only a real ``True`` counts, so a coordinator without the flag is healthy.
     """
     return getattr(coordinator, "cloud_degraded", False) is True
+
+
+def registered_device_info(
+    hass: HomeAssistant, domain: str, unique_id: str
+) -> dr.DeviceInfo | None:
+    """Keep the existing device link without suggesting a new area during an outage."""
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(domain, DOMAIN, unique_id)
+    row = registry.async_get(entity_id) if entity_id else None
+    device = dr.async_get(hass).async_get(row.device_id) if row and row.device_id else None
+    if device and device.identifiers:
+        return dr.DeviceInfo(identifiers=set(device.identifiers))
+    return None
 
 
 def is_entry_degraded(hass: HomeAssistant, entry_id: str) -> bool:

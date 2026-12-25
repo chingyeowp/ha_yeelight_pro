@@ -13,6 +13,7 @@ import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 
+from custom_components.yeelight_pro import async_setup_entry
 from custom_components.yeelight_pro.const import (
     CONF_OPEN_API_CLIENT_SECRET,
     CONF_REFRESH_TOKEN,
@@ -35,7 +36,7 @@ from .degraded_helpers import (
     turn_control_on,
     until,
 )
-from .node_device_helpers import cloud_client, make_cloud_entry
+from .node_device_helpers import cloud_client, make_cloud_entry, registered, unique_id
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations", "fast_checks")
 
@@ -238,3 +239,76 @@ async def test_unload_during_a_retry_leaves_no_connection(hass: HomeAssistant) -
     assert coordinator._lan_runtime is None
     assert gateway.starts == 2
     assert not gateway.health.running
+
+
+@pytest.mark.parametrize("retry", [False, True])
+async def test_cancelled_forwarding_stops_gateway(hass: HomeAssistant, retry: bool) -> None:
+    gateway = FakeGateway(nodes=None)
+    if retry:
+        gateway.start_errors = [OSError("refused")]
+        gateway.connecting = asyncio.Event()
+    entry = make_cloud_entry(hass)
+    turn_control_on(hass, entry)
+    entry.mock_state(hass, ConfigEntryState.SETUP_IN_PROGRESS)
+    hass.data.setdefault(DOMAIN, {})
+    forwarding = asyncio.Event()
+
+    async def forward(*args: Any) -> None:
+        forwarding.set()
+        await asyncio.Event().wait()
+
+    with (
+        patch.object(hass.config_entries, "async_forward_entry_setups", forward),
+        cloud_client(make_whole_home_client()),
+        gateway_runtime(gateway),
+    ):
+        setup = asyncio.create_task(async_setup_entry(hass, entry))
+        await asyncio.wait_for(forwarding.wait(), timeout=3)
+        loaded = hass.data[DOMAIN][entry.entry_id]
+        if retry:
+            await until(lambda: gateway.starts == 2)
+        setup.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await setup
+        if retry:
+            assert loaded["gateway_retry"].cancelled()
+
+    assert entry.entry_id not in hass.data[DOMAIN]
+    assert not gateway.health.running
+    assert gateway.stops == gateway.starts
+
+
+async def test_retry_restores_availability_without_state_change(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level("INFO", logger="custom_components.yeelight_pro")
+    gateway = FakeGateway(nodes=None)
+    gateway.start_errors = [OSError("refused")]
+    gateway.connecting = asyncio.Event()
+    client = make_whole_home_client()
+    with gateway_runtime(gateway):
+        entry = await _start(hass, client, gateway)
+        loaded = hass.data[DOMAIN][entry.entry_id]
+        room = registered(hass, "light", unique_id(entry, "room", 201, "light"))
+        client.get_devices.side_effect = CloudUnavailable("down")
+        await loaded["coordinator"].async_refresh()
+        assert hass.states.get(room.entity_id).state == "unavailable"
+        gateway.connecting.set()
+        await loaded["gateway_retry"]
+        await hass.async_block_till_done()
+
+    assert hass.states.get(room.entity_id).state == "on"
+    assert "Yeelight Pro LAN runtime started" in caplog.text
+    assert gateway.host and gateway.host not in caplog.text
+    assert str(gateway.port) not in caplog.text
+
+
+async def test_initial_gateway_topology_uses_cloud_baseline(hass: HomeAssistant) -> None:
+    gateway = FakeGateway()
+    client = make_whole_home_client()
+    with patch("custom_components.yeelight_pro.core.coordinator_runtime.asyncio.sleep", AsyncMock()):
+        await _start(hass, client, gateway)
+        assert client.get_devices.await_count == 1
+        await gateway.deliver({"method": "gateway_post.topology", "nodes": list(gateway.nodes[:1])})
+        await hass.async_block_till_done()
+        assert client.get_devices.await_count == 2

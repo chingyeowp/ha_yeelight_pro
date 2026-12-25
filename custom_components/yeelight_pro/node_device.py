@@ -21,6 +21,7 @@ from .house_metadata import house_device_fields
 from .identity import coordinator_identity_scope, scoped_node_identifier
 from .localization import Localizer
 from .node_metadata import topology_node_name
+from .registry_freeze import is_cloud_degraded, registered_device_info
 
 _MODEL_KEYS = {"group": "model_light_group", "room": "model_room"}
 
@@ -48,10 +49,31 @@ def node_device_fields(
 
 
 def node_device_info(
-    coordinator: Any, kind: str, node_id: str, *, localizer: Localizer
-) -> DeviceInfo:
-    """Return the ``device_info`` a group, room, area or home entity hands to HA."""
-    return DeviceInfo(**node_device_fields(coordinator, kind, node_id, localizer=localizer))
+    coordinator: Any,
+    kind: str,
+    node_id: str,
+    *,
+    localizer: Localizer,
+    domain: str,
+    unique_id: str,
+) -> DeviceInfo | None:
+    """Return the device a node control belongs to, preserving its link while degraded."""
+    if is_cloud_degraded(coordinator):
+        return registered_device_info(coordinator.hass, domain, unique_id)
+    fields = node_device_fields(coordinator, kind, node_id, localizer=localizer)
+    identifiers = fields["identifiers"]
+    name = fields["name"]
+    model = fields["model"]
+    manufacturer = fields["manufacturer"]
+    if area := fields.get("suggested_area"):
+        return DeviceInfo(
+            identifiers=identifiers,
+            name=name,
+            model=model,
+            manufacturer=manufacturer,
+            suggested_area=area,
+        )
+    return DeviceInfo(identifiers=identifiers, name=name, model=model, manufacturer=manufacturer)
 
 
 def node_device_identifiers(coordinator: Any) -> set[tuple[str, str]]:

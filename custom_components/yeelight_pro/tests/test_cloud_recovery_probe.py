@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState, ConfigFlow
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.core import HomeAssistant
 
 from custom_components.yeelight_pro.const import CONF_ACCESS_TOKEN, DOMAIN
@@ -147,10 +147,6 @@ async def test_open_prompt_is_not_closed_by_a_reload(
         schedule_reload.assert_called_once_with(entry.entry_id)
 
 
-@pytest.mark.skipif(
-    not hasattr(ConfigFlow, "_get_reauth_entry"),
-    reason="this Home Assistant cannot complete the integration's re-authentication",
-)
 async def test_signing_in_again_reloads_even_with_the_same_token(hass: HomeAssistant) -> None:
     entry, client = make_private_entry(hass), make_whole_home_client()
 

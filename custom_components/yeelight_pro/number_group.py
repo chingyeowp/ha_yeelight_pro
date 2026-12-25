@@ -104,10 +104,15 @@ class _YeelightProGroupNumber(
         return bool(group.get("online", True)) if group is not None else False
 
     @property
-    def device_info(self) -> DeviceInfo:
+    def device_info(self) -> DeviceInfo | None:
         """返回灯组自己的设备信息."""
         return node_device_info(
-            self._coordinator, "group", self._group_id, localizer=self._coordinator.localizer
+            self._coordinator,
+            "group",
+            self._group_id,
+            localizer=self._coordinator.localizer,
+            domain="number",
+            unique_id=self.unique_id or "",
         )
 
 

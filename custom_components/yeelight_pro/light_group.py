@@ -80,10 +80,15 @@ class YeelightProGroupLight(
         return house_english_object_id(self.coordinator, name, english=english)
 
     @property
-    def device_info(self) -> DeviceInfo:
+    def device_info(self) -> DeviceInfo | None:
         """返回灯组自己的设备信息。"""
         return node_device_info(
-            self.coordinator, "group", self._group_id, localizer=self.coordinator.localizer
+            self.coordinator,
+            "group",
+            self._group_id,
+            localizer=self.coordinator.localizer,
+            domain="light",
+            unique_id=self.unique_id or "",
         )
 
     @property

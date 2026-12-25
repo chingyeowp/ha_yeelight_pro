@@ -247,6 +247,8 @@ async def async_stop_loaded_runtime(data: Any) -> None:
     stop_lan = getattr(lan_runtime, "async_stop", None)
     if callable(stop_lan):
         await stop_lan()
+        if coordinator := data.get("coordinator"):
+            coordinator.set_lan_runtime(None)
 
     analytics_coordinator = data.get("analytics_coordinator")
     async_shutdown = getattr(analytics_coordinator, "async_shutdown", None)
@@ -295,22 +297,27 @@ async def async_start_optional_lan_runtime(
     runtime_data: dict[str, Any],
 ) -> None:
     """Start optional LAN runtime without blocking cloud polling fallback."""
+    # The first gateway sync follows the successful initial cloud poll.
+    coordinator.expect_initial_lan_topology = True
     try:
         lan_runtime = await async_start_lan_runtime(entry, coordinator)
     except Exception as err:
+        coordinator.expect_initial_lan_topology = False
         runtime_data["lan_runtime"] = OptionalRuntimeStartupFailure(err)
         coordinator.set_lan_runtime(None)
         _LOGGER.warning(
             "Yeelight Pro optional LAN runtime failed to start, retrying in the background: %s",
             safe_error_summary(err),
         )
-        runtime_data["gateway_retry"] = hass.async_create_background_task(
-            _async_retry_lan_runtime(entry, coordinator, runtime_data),
-            "yeelight_pro gateway retry",
-        )
+        retry = _async_retry_lan_runtime(entry, coordinator, runtime_data)
+        name = "yeelight_pro gateway retry"
+        owner = hass.config_entries.async_get_entry(entry.entry_id) or entry
+        runtime_data["gateway_retry"] = owner.async_create_background_task(hass, retry, name)
         return
-    if lan_runtime is not None:
-        attach_lan_runtime(coordinator, runtime_data, lan_runtime)
+    if lan_runtime is None:
+        coordinator.expect_initial_lan_topology = False
+        return
+    attach_lan_runtime(coordinator, runtime_data, lan_runtime)
 
 
 async def _async_retry_lan_runtime(
@@ -338,11 +345,12 @@ def attach_lan_runtime(
     lan_runtime: Any,
 ) -> None:
     """Hand a started gateway to the entry, which stops it from now on."""
+    was_available = coordinator.transport_available
     runtime_data["lan_runtime"] = lan_runtime
     coordinator.set_lan_runtime(lan_runtime)
-    _LOGGER.info(
-        "Yeelight Pro LAN runtime started: %s:%s", lan_runtime.host, lan_runtime.port
-    )
+    if not was_available and coordinator.transport_available:
+        coordinator.async_update_listeners()
+    _LOGGER.info("Yeelight Pro LAN runtime started")
 
 
 class OptionalRuntimeStartupFailure:

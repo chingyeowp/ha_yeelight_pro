@@ -234,7 +234,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 async_wait_for_cloud_recovery(hass, entry, client, house_id),
                 "yeelight_pro cloud recovery",
             )
-    except Exception:
+    except BaseException:
         await _async_cleanup_failed_setup(hass, entry, runtime_data)
         raise
 

@@ -48,6 +48,7 @@ class _RuntimeCoordinator(Protocol):
     areas: list[dict[str, Any]]
     scenes: list[dict[str, Any]]
     _lan_topology_nodes: list[Any]
+    expect_initial_lan_topology: bool
     _lan_grouped: LanGroupedDevices
     last_update_success: bool
     _runtime_state: RuntimeStateStore
@@ -100,7 +101,7 @@ class CoordinatorRuntimeMixin:
         event_payloads = bridge.resolve_event_payloads(push_event_payloads(payload))
         new_payloads = self._push_event_deduper.filter_new_payloads(event_payloads)
         events = await bridge.dispatch_event_payloads(
-            self._event_transports.first_reports("cloud", new_payloads, self.get_device)
+            new_payloads, matcher=self._event_transports, transport="cloud"
         )
         self.last_push_event_count = len(events)
         return events
@@ -136,6 +137,10 @@ class CoordinatorRuntimeMixin:
                 nodes = payload.get("nodes")
                 if isinstance(nodes, list):
                     self._lan_topology_nodes = nodes
+                    if self.expect_initial_lan_topology:
+                        self.expect_initial_lan_topology = False
+                        if self.last_update_success:
+                            return []
                 self.hass.async_create_task(self.async_refresh_from_lan_topology())
                 return []
             # 直接从拓扑消息提取设备和场景数据更新 coordinator
@@ -168,9 +173,7 @@ class CoordinatorRuntimeMixin:
             self.async_update_listeners(None if full else contexts)
 
         return await bridge.dispatch_event_payloads(
-            self._event_transports.first_reports(
-                "gateway", lan_event_payloads(payload), self.get_device
-            )
+            lan_event_payloads(payload), matcher=self._event_transports, transport="gateway"
         )
 
     async def async_refresh_from_lan_topology(
