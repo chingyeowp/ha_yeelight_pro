@@ -22,7 +22,10 @@ from .localization_helpers import CHINESE_LOCALIZER
 
 
 def _light(device_id: int, **room: Any) -> dict[str, Any]:
-    return {"id": device_id, "device_id": device_id, "ha_platform_candidates": ["light"], **room}
+    return {
+        "id": device_id, "device_id": device_id, "category": "light",
+        "params": {"p": True, "l": 20}, **room,
+    }
 
 
 def _home(**overrides: Any) -> SimpleNamespace:

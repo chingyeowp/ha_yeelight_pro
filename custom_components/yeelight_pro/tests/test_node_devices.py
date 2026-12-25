@@ -11,6 +11,7 @@ from custom_components.yeelight_pro.entity_candidate_topology import (
 )
 from custom_components.yeelight_pro.house_metadata import house_device_identifiers
 from custom_components.yeelight_pro.light_group import YeelightProGroupLight
+from custom_components.yeelight_pro.node_device import node_device_fields
 from custom_components.yeelight_pro.node_light import YeelightProNodeLight
 from custom_components.yeelight_pro.number_group import (
     YeelightProGroupBrightness,
@@ -46,11 +47,12 @@ def test_group_controls_share_one_device_in_the_groups_room(home: Any) -> None:
     infos = [entity.device_info for entity in _group_entities(home, "3001")]
 
     assert infos[0] == infos[1] == infos[2]
-    assert infos[0]["name"] == "Track lights"
-    assert infos[0]["suggested_area"] == "Dining"
-    assert infos[0]["model"] == "灯组"
-    assert infos[0]["identifiers"].isdisjoint(house_device_identifiers(home))
-    assert not {"via_device", "entry_type"} & set(infos[0])
+    fields = node_device_fields(home, "group", "3001", localizer=CHINESE_LOCALIZER)
+    assert fields["name"] == "Track lights"
+    assert fields["suggested_area"] == "Dining"
+    assert fields["model"] == "灯组"
+    assert fields["identifiers"].isdisjoint(house_device_identifiers(home))
+    assert not {"via_device", "entry_type"} & set(fields)
 
 
 def test_group_controls_are_named_by_what_they_control(home: Any) -> None:
@@ -65,23 +67,25 @@ def test_room_light_sits_on_a_device_named_after_the_room(home: Any) -> None:
     light = YeelightProNodeLight(home, "room", "201")
 
     assert light.name is None
-    assert light.device_info["name"] == "Dining"
-    assert light.device_info["suggested_area"] == "Dining"
-    assert light.device_info["model"] == "房间"
+    fields = node_device_fields(home, "room", "201", localizer=CHINESE_LOCALIZER)
+    assert fields["name"] == "Dining"
+    assert fields["suggested_area"] == "Dining"
+    assert fields["model"] == "房间"
 
 
 @pytest.mark.parametrize(("kind", "node_id"), [("house", "5001"), ("area", "301")])
 def test_home_and_area_lights_stay_on_the_house_device(
     home: Any, kind: str, node_id: str
 ) -> None:
-    device_info = YeelightProNodeLight(home, kind, node_id).device_info
+    device_info = node_device_fields(home, kind, node_id, localizer=CHINESE_LOCALIZER)
 
     assert device_info["identifiers"] == house_device_identifiers(home)
     assert "suggested_area" not in device_info
 
 
 def test_group_without_a_known_room_suggests_no_area(home: Any) -> None:
-    assert "suggested_area" not in YeelightProGroupLight(home, "3002").device_info
+    fields = node_device_fields(home, "group", "3002", localizer=CHINESE_LOCALIZER)
+    assert "suggested_area" not in fields
 
 
 @pytest.mark.parametrize("kind", ["group", "room"])
@@ -101,3 +105,10 @@ def test_candidate_name_equals_entity_name(home: Any, kind: str) -> None:
     )
 
     assert candidate.name == entity.name
+
+
+def test_numeric_lan_room_suggests_no_area(home: Any) -> None:
+    home.rooms = [{"id": 201, "name": "201"}]
+    for kind, node_id in (("room", "201"), ("group", "3001")):
+        fields = node_device_fields(home, kind, node_id, localizer=CHINESE_LOCALIZER)
+        assert "suggested_area" not in fields

@@ -12,6 +12,7 @@ from typing import Any
 from ..entity_device_id import source_device_id
 from ..utils import to_str
 from .device_metadata import _room_ids, _room_name
+from .light_eligibility import light_power_keys
 from .runtime_bridge_types import RuntimeUpdateContext
 
 NODE_COLLECTIONS = {
@@ -33,12 +34,17 @@ def lights_in(coordinator: Any, kind: str, node_id: str) -> list[int | str]:
 
     A light the gateway lists without a room is only in the house.
     """
+    return list(light_members(coordinator, kind, node_id))
+
+
+def light_members(coordinator: Any, kind: str, node_id: str) -> dict[int | str, tuple[str, ...]]:
+    """Return each member's power keys without building full HA projections."""
     rooms = _member_rooms(coordinator, kind, node_id)
-    return [
-        source_device_id(key, payload)
-        for key, payload in _device_rows(coordinator)
-        if _carries_light(payload) and _in_rooms(payload, rooms)
-    ]
+    members: dict[int | str, tuple[str, ...]] = {}
+    for key, payload in _device_rows(coordinator):
+        if _in_rooms(payload, rooms) and (keys := _power_keys(coordinator, key, payload)):
+            members[source_device_id(key, payload)] = keys
+    return members
 
 
 def groups_in(coordinator: Any, kind: str, node_id: str) -> list[str]:
@@ -80,7 +86,13 @@ def room_name(coordinator: Any, kind: str, node_id: str) -> str | None:
         return None
     if kind == "room":
         row = {"roomId": node_id}
-    return _room_name(row, [dict(room) for room in rows(coordinator, "room")], [])
+    name = _room_name(row, [dict(room) for room in rows(coordinator, "room")], [])
+    return None if name and is_generated_node_name(name) else name
+
+
+def is_generated_node_name(value: str) -> bool:
+    """Recognize numeric placeholders used when the gateway has no room name."""
+    return value.strip().isdecimal()
 
 
 def row_id(row: Mapping[str, Any], kind: str) -> str | None:
@@ -123,15 +135,22 @@ def _member_row(coordinator: Any, kind: str, member_id: str) -> Mapping[str, Any
             payload
             for key, payload in _device_rows(coordinator)
             if member_id in (str(key), str(source_device_id(key, payload)))
-            and _carries_light(payload)
+            and _power_keys(coordinator, key, payload)
         ),
         None,
     )
 
 
-def _carries_light(payload: Mapping[str, Any]) -> bool:
-    candidates = payload.get("ha_platform_candidates")
-    return isinstance(candidates, list | tuple) and "light" in candidates
+def _power_keys(
+    coordinator: Any, key: Any, payload: Mapping[str, Any]
+) -> tuple[str, ...]:
+    cache = getattr(coordinator, "light_membership", None)
+    if not isinstance(cache, dict):
+        return light_power_keys(payload)
+    device_id = str(source_device_id(key, payload))
+    if device_id not in cache:
+        cache[device_id] = light_power_keys(payload)
+    return cache[device_id]
 
 
 def _row_ids(coordinator: Any, kind: str) -> set[str]:
@@ -159,6 +178,7 @@ __all__ = [
     "containing_contexts",
     "find_row",
     "groups_in",
+    "light_members",
     "lights_in",
     "room_name",
     "row_id",

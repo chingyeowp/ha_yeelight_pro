@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from typing import Any
 
-from .core.home_layout import row_id, rows
+from .core.home_layout import is_generated_node_name
 from .house_metadata import house_device_fields
 from .identity import scoped_entity_unique_id
 from .localization import Localizer, node_key
@@ -25,16 +25,6 @@ _NODE_ICONS = {
 }
 
 
-def iter_topology_node_rows(coordinator: Any, node_kind: str) -> Iterable[Mapping[str, Any]]:
-    """Return cached topology rows for one supported node kind."""
-    return rows(coordinator, node_kind)
-
-
-def topology_node_id(row: Mapping[str, Any], node_kind: str) -> str | None:
-    """Return the stable source id for a topology node row."""
-    return row_id(row, node_kind)
-
-
 def topology_node_name(
     row: Mapping[str, Any],
     node_kind: str,
@@ -45,7 +35,7 @@ def topology_node_name(
     """Return a user-facing topology node name."""
     for key in _NODE_NAME_KEYS.get(node_kind, ("name",)):
         value = _text(row.get(key))
-        if value is not None and not _is_generated_node_name(value):
+        if value is not None and not is_generated_node_name(value):
             return value
     return f"{node_kind_label(node_kind, localizer=localizer)} {node_id}"
 
@@ -140,21 +130,13 @@ def _text(value: Any) -> str | None:
     return text or None
 
 
-def _is_generated_node_name(value: str) -> bool:
-    """Return true for raw ids accidentally exposed as topology names."""
-    text = value.strip()
-    return text.isdecimal()
-
-
 __all__ = [
     "NODE_LIGHT_KINDS",
-    "iter_topology_node_rows",
     "node_kind_icon",
     "node_kind_label",
     "node_light_entity_name",
     "node_light_object_name",
     "node_light_unique_id",
-    "topology_node_id",
     "topology_node_name",
     "topology_node_params",
 ]

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 import pytest
 
 from homeassistant.core import HomeAssistant
@@ -47,6 +49,11 @@ async def test_room_on_shows_on_its_lights_and_groups_before_any_poll(
         groups=[group_row(3001, on=False), group_row(3002, on=False, room=202)],
     )
     room = _node(coordinator, "room", 201)
+    snapshots = []
+    coordinator.async_add_listener(
+        lambda: snapshots.append((room.is_on, _lights_on(coordinator, 1)[0])),
+        ("room", "201"),
+    )
     woken: list[str] = []
     for context in (("room", "201"), ("device", "1"), ("group", "3001"), ("device", "3")):
         coordinator.async_add_listener(lambda c=context: woken.append(c[1]), context)
@@ -57,6 +64,7 @@ async def test_room_on_shows_on_its_lights_and_groups_before_any_poll(
     assert _lights_on(coordinator, 1, 2, 3) == [True, True, False]
     assert _group_on(coordinator) is True
     assert _group_on(coordinator, 3002) is False
+    assert snapshots == [(True, True)]
     assert {"201", "1", "3001"} <= set(woken)
     assert "3" not in woken
 
@@ -154,3 +162,35 @@ async def test_room_without_an_available_light_stays_unknown_after_a_command(
     await room.async_turn_on()
 
     assert room.is_on is None
+
+
+async def test_group_id_alias_keeps_room_power_across_poll(hass: HomeAssistant) -> None:
+    old = [lamp(1, on=False)]
+    coordinator = await cloud_home(
+        hass, old, old, groups=[{"groupId": 3001, "roomId": 201, "params": {"p": False}}]
+    )
+    await _node(coordinator, "room", 201).async_turn_on()
+    assert _group_on(coordinator) is True
+    await coordinator.async_refresh()
+    assert _group_on(coordinator) is True
+
+
+async def test_late_lamp_failure_preserves_room_acknowledgement(hass: HomeAssistant) -> None:
+    coordinator = await cloud_home(hass, [lamp(1, on=False)])
+    started, finish = asyncio.Event(), asyncio.Event()
+
+    async def fail(*args: object) -> None:
+        started.set()
+        await finish.wait()
+        raise CommandError("refused")
+
+    coordinator.client.control_device.side_effect = fail
+    pending = asyncio.create_task(coordinator.async_control_device(1, {"p": True, "l": 80}))
+    await asyncio.wait_for(started.wait(), timeout=2)
+    await _node(coordinator, "room", 201).async_turn_on()
+    finish.set()
+    with pytest.raises(CommandError):
+        await pending
+
+    assert _lights_on(coordinator, 1) == [True]
+    assert coordinator.get_device(1)["params"]["l"] == 20

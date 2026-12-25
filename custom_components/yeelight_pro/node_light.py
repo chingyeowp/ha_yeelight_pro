@@ -15,6 +15,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 
 from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
+from .core.home_layout import find_row
 from .entity import YeelightProEntity
 from .entity_english_id import EnglishEntityId, house_english_object_id
 from .entity_errors import raise_service_error
@@ -31,7 +32,6 @@ from .node_metadata import (
     node_light_entity_name,
     node_light_object_name,
     node_light_unique_id,
-    topology_node_id,
     topology_node_params,
 )
 from .node_power import member_power_writes, node_is_on
@@ -77,10 +77,7 @@ class YeelightProNodeLight(
     @property
     def _node(self) -> Mapping[str, Any] | None:
         """返回当前节点缓存。"""
-        for row in _node_rows(self.coordinator, self._node_kind):
-            if topology_node_id(row, self._node_kind) == self._node_id:
-                return row
-        return None
+        return find_row(self.coordinator, self._node_kind, self._node_id)
 
     def english_object_id(self, domain: str) -> str | None:
         """Return the English object id this entity registers under the first time."""
@@ -108,13 +105,15 @@ class YeelightProNodeLight(
         )
 
     @property
-    def device_info(self) -> DeviceInfo:
+    def device_info(self) -> DeviceInfo | None:
         """返回房间自己的设备信息；区域和整屋仍用家庭设备。"""
         return node_device_info(
             self.coordinator,
             self._node_kind,
             self._node_id,
             localizer=self.coordinator.localizer,
+            domain="light",
+            unique_id=self.unique_id or "",
         )
 
     @property
@@ -194,22 +193,12 @@ class YeelightProNodeLight(
                 self._node_id,
                 params,
                 duration=transition_duration_ms(kwargs),
+                member_power=member_power_writes(
+                    self.coordinator, self._node_kind, self._node_id, on=params["p"]
+                ),
             )
         except YeelightProError as err:
             raise_service_error(action, err)
-        self.coordinator.record_member_power(
-            member_power_writes(
-                self.coordinator, self._node_kind, self._node_id, on=params["p"]
-            )
-        )
-
-
-def _node_rows(coordinator: YeelightProCoordinator, node_kind: str) -> list[Mapping[str, Any]]:
-    """返回指定类型的拓扑节点列表。"""
-    rows = getattr(coordinator, f"{node_kind}s", None)
-    if not isinstance(rows, list):
-        return []
-    return [row for row in rows if isinstance(row, Mapping)]
 
 
 __all__ = ["YeelightProNodeLight"]

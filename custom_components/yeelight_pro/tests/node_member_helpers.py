@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any
 from unittest.mock import AsyncMock
 
@@ -73,6 +74,7 @@ def group_row(group_id: int, *, on: bool, room: int = 201) -> dict[str, Any]:
 async def cloud_home(
     hass: HomeAssistant,
     *polls: list[dict[str, Any]],
+    product_schemas: dict[int, dict] | None = None,
     rooms: list[dict[str, Any]] | None = None,
     areas: list[dict[str, Any]] | None = None,
     groups: list[dict[str, Any]] | None = None,
@@ -80,10 +82,11 @@ async def cloud_home(
     """Return a cloud coordinator after its first poll; later polls are queued."""
     client: AsyncMock = _client_with_payloads(
         devices=list(polls),
-        rooms=rooms if rooms is not None else ROOMS,
+        product_schemas=product_schemas,
+        rooms=rooms if rooms is not None else deepcopy(ROOMS),
         areas=[areas or []] * len(polls),
         groups=groups,
-        houses=[HOUSE],
+        houses=[deepcopy(HOUSE)],
     )
     coordinator = YeelightProCoordinator(hass, client, house_id=5001, localizer=CHINESE_LOCALIZER)
     coordinator.update_interval = None

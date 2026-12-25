@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant
 from custom_components.yeelight_pro.core.coordinator import YeelightProCoordinator
 from custom_components.yeelight_pro.node_light import YeelightProNodeLight
 
+from .coordinator_helpers import _lamp_schema
 from .node_member_helpers import (
     cloud_home,
     cloud_push,
@@ -177,3 +178,59 @@ async def test_poll_wakes_the_light_its_room_and_the_house(hass: HomeAssistant) 
     room.assert_called_once()
     house.assert_called_once()
     other_room.assert_not_called()
+
+
+async def test_power_only_light_wakes_room_and_home(hass: HomeAssistant) -> None:
+    def power_only(on: bool) -> dict:
+        return {**lamp(1, on=on), "properties": [{"propId": "p", "value": on}]}
+
+    schema = _lamp_schema()
+    schema["components"][0]["properties"] = [{"propId": "p", "operators": ["set"]}]
+    coordinator = await cloud_home(
+        hass, [power_only(False)], [power_only(True)], product_schemas={100: schema}
+    )
+    room = YeelightProNodeLight(coordinator, "room", "201")
+    home = YeelightProNodeLight(coordinator, "house", "5001")
+    assert room.is_on is home.is_on is False
+    listeners = _listen(coordinator, ("room", "201"), ("house", "5001"))
+    await coordinator.async_refresh()
+    assert room.is_on is home.is_on is True
+    await cloud_push(coordinator, 1, {"p": False})
+    assert room.is_on is home.is_on is False
+    assert [listener.call_count for listener in listeners] == [2, 2]
+    await room.async_turn_on()
+    assert coordinator.get_device(1)["params"]["p"] is True
+    assert room.is_on is home.is_on is True
+
+
+async def test_bulk_power_reads_project_only_changed_lights(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from custom_components.yeelight_pro import node_power
+
+    rows = [lamp(i, on=False) for i in range(1, 85)]
+    coordinator = await cloud_home(hass, rows, [*rows[:-1], lamp(84, on=True)])
+    home = YeelightProNodeLight(coordinator, "house", "5001")
+    project = node_power.project_lights
+    calls = MagicMock(wraps=project)
+    monkeypatch.setattr(node_power, "project_lights", calls)
+    assert home.is_on is False
+    assert calls.call_count == 84
+    calls.reset_mock()
+    await cloud_push(coordinator, 84, {"p": True})
+    assert home.is_on is True
+    assert calls.call_count == 1
+    calls.reset_mock()
+    await coordinator.async_refresh()
+    assert home.is_on is True
+    assert calls.call_count == 84
+    calls.reset_mock()
+    await home.async_turn_off()
+    assert home.is_on is False
+    assert calls.call_count == 1
+
+    await home.async_turn_on()
+    calls.reset_mock()
+    await home.async_turn_off()
+    assert home.is_on is False
+    assert calls.call_count == 84
