@@ -28,6 +28,7 @@ from .exceptions import AuthenticationError, ConnectionError, safe_error_summary
 from .group_rows import GroupRowsApplier, GroupWriteHold
 from .lan_control import lan_runtime_available
 from .lan_grouped_devices import LanGroupedDevices
+from .member_command_feedback import MemberCommandFeedbackMixin
 from .property_hydration import async_hydrate_device_properties
 from .property_hydration_summary import PropertyHydrationDiagnostics
 from .coordinator_listeners import ScopedListenerCoordinator
@@ -45,6 +46,7 @@ _LOGGER = logging.getLogger(__name__)
 class YeelightProCoordinator(
     CoordinatorRuntimeMixin,
     CoordinatorControlMixin,
+    MemberCommandFeedbackMixin,
     ScopedListenerCoordinator,
 ):
     """Yeelight Pro 数据协调器."""

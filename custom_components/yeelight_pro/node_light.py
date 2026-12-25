@@ -33,7 +33,7 @@ from .node_metadata import (
     topology_node_id,
     topology_node_params,
 )
-from .node_power import node_is_on
+from .node_power import member_power_writes, node_is_on
 from .utils import to_bool
 from .projector.light_helpers import (
     DEFAULT_MAX_COLOR_TEMP_KELVIN,
@@ -172,6 +172,16 @@ class YeelightProNodeLight(
         if ATTR_RGB_COLOR in kwargs and "c" in self._node_params:
             r, g, b = kwargs[ATTR_RGB_COLOR]
             params["c"] = (r << 16) | (g << 8) | b
+        await self._async_control("light.turn_on", params, kwargs)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """关闭节点总控。"""
+        await self._async_control("light.turn_off", {"p": False}, kwargs)
+
+    async def _async_control(
+        self, action: str, params: dict[str, Any], kwargs: Mapping[str, Any]
+    ) -> None:
+        """下发节点命令，成功后把开关状态记到节点内的灯和灯组。"""
         try:
             await self.coordinator.async_control_node(
                 self._node_kind,
@@ -180,19 +190,12 @@ class YeelightProNodeLight(
                 duration=transition_duration_ms(kwargs),
             )
         except YeelightProError as err:
-            raise_service_error("light.turn_on", err)
-
-    async def async_turn_off(self, **kwargs: Any) -> None:
-        """关闭节点总控。"""
-        try:
-            await self.coordinator.async_control_node(
-                self._node_kind,
-                self._node_id,
-                {"p": False},
-                duration=transition_duration_ms(kwargs),
+            raise_service_error(action, err)
+        self.coordinator.record_member_power(
+            member_power_writes(
+                self.coordinator, self._node_kind, self._node_id, on=params["p"]
             )
-        except YeelightProError as err:
-            raise_service_error("light.turn_off", err)
+        )
 
 
 def _node_rows(coordinator: YeelightProCoordinator, node_kind: str) -> list[Mapping[str, Any]]:

@@ -7,6 +7,7 @@ from typing import Any
 
 from .const import DOMAIN
 from .core.home_layout import find_row, groups_in, lights_in
+from .core.member_command_feedback import MemberPowerWrites
 from .projector.light import HALightProjection, project_lights
 from .utils import to_bool
 
@@ -23,6 +24,18 @@ def node_is_on(coordinator: Any, kind: str, node_id: str) -> bool | None:
             return True
         known = True
     return False if known else None
+
+
+def member_power_writes(
+    coordinator: Any, kind: str, node_id: str, *, on: bool
+) -> MemberPowerWrites:
+    """Return the power a command to the node sets on each light and group in it."""
+    writes = MemberPowerWrites(
+        groups={group_id: {"p": on} for group_id in groups_in(coordinator, kind, node_id)}
+    )
+    for device_id, light in _member_lights(coordinator, kind, node_id):
+        writes.devices.setdefault(device_id, {})[light.power_key] = on
+    return writes
 
 
 def _powers(coordinator: Any, kind: str, node_id: str) -> Iterator[bool]:
@@ -54,4 +67,4 @@ def _group_powers(coordinator: Any, kind: str, node_id: str) -> Iterator[bool]:
             yield to_bool(params["p"])
 
 
-__all__ = ["node_is_on"]
+__all__ = ["member_power_writes", "node_is_on"]
