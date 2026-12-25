@@ -104,7 +104,7 @@
     "step": {
       "init": {
         "title": "Yeelight Pro 选项",
-        "description": "请选择要配置的选项。云端模式不会显示本地网关配置。",
+        "description": "请选择要配置的选项。",
         "menu_options": {
           "general": "通用设置",
           "cloud_devices": "真实设备选择",
@@ -113,7 +113,7 @@
       },
       "general": {
         "title": "Yeelight Pro 通用设置",
-        "description": "调整轮询、调试和云端实时更新设置。云端模式不包含本地网关配置；设备导入过滤请返回上一级选择专用向导。",
+        "description": "调整轮询、调试、实时更新和本地网关设置。云端和私有部署条目可选用本地网关控制，默认关闭，适合由一个网关连接全部设备的家庭。纯局域网条目总会启动网关连接，本地网关控制默认开启。网关连接时，控制命令发给网关。地址留空时自动查找网关。",
         "data": {
           "scan_interval": "轮询间隔（秒）",
           "debug_mode": "启用调试服务",
@@ -121,7 +121,7 @@
           "topology_change_repairs": "设备拓扑变化时创建 Repairs 提示",
           "live_updates": "启用 WebSocket 事件通知",
           "private_push_domain": "私有部署 WebSocket 推送 URL",
-          "local_gateway_control": "启用本地网关控制",
+          "local_gateway_control": "启用本地网关控制（云端和私有部署可选）",
           "local_gateway_host": "本地网关地址",
           "local_gateway_port": "本地网关端口",
           "lan_availability_grace": "网关断线后实体保持可用的时间（秒）"
@@ -170,6 +170,9 @@
           "device_import_filter_include_devices": "设备"
         }
       }
+    },
+    "abort": {
+      "cloud_unavailable": "云端暂时无法连接，集成正通过网关运行，设备列表不完整。请在云端恢复后再修改设备过滤。"
     }
   },
   "selector": {
@@ -552,12 +555,14 @@
     "model_knob_screen": "旋钮屏",
     "model_knob_switch": "旋钮开关",
     "model_light": "灯具",
+    "model_light_group": "灯组",
     "model_light_sensor": "照度传感器",
     "model_motion_sensor": "人体传感器",
     "model_on_off_light": "开关灯",
     "model_other_device": "其他设备",
     "model_panoramic_screen": "全景屏",
     "model_relay_switch": "继电器开关",
+    "model_room": "房间",
     "model_scene_panel": "情景面板",
     "model_sensor": "传感器",
     "model_smart_screen": "智慧屏",

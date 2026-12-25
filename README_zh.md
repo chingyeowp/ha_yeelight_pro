@@ -30,7 +30,8 @@ Pro 家庭、设备、网关、情景和运行时诊断。它通过同一个配�
 - 持久化 Home Assistant `.storage` 产品 schema 缓存，重启后仍保持稳定的 schema-aware 投影
 - canonical -> adapter -> converter -> projector -> entity 分层架构
 - 轻量 Yeelight IoT 物模型注册表，集中表达品类、组件、属性、事件、协议和 `nodeType`
-- 网关、子设备、情景、分组、房间、区域和家庭级辅助实体同步到 Home Assistant 设备注册表
+- 网关、子设备和情景同步到 Home Assistant 设备注册表。每个灯组和每个房间都是独立设备，并放入与易来房间同名的 Home Assistant 区域；区域灯和全屋灯位于家庭设备上
+- 房间灯、区域灯和全屋灯在其中任意一盏灯亮时显示为开
 - 房屋级数据分析诊断传感器，暴露报警、能耗、用户操作和端点健康聚合；可选分析端点失败时降级为 unavailable 诊断值，不阻断集成加载
 - Home Assistant 诊断导出，配置使用白名单输出，并包含 IoT registry 健康、spec correction 计数、canonical spec runtime inventory、实体候选计数、设备导入预览和运行时健康聚合
 - 非破坏性设备/实体导入过滤：用户选择的设备或手动规则只限制新的设备来源实体提交，不会删除、隐藏、迁移或禁用既有 registry 条目
@@ -162,7 +163,7 @@ python3 scripts/sync_local_ha_runtime.py --config-dir /path/to/homeassistant/con
 - 设备导入过滤：可编辑保守的手动规则；云端 entry 可重新打开真实设备 picker，在配置后继续调整选中设备
 - 实时更新：云端/私有部署 entry 使用显式 `live_updates` WebSocket runtime。轮询仍作为默认全量状态刷新路径
 - 私有推送 URL：私有部署 entry 可覆盖 WebSocket 推送端点
-- 本地网关控制：局域网 entry 可配置网关 host 和端口
+- 本地网关控制：云端和私有部署 entry 可选用本地网关，默认关闭，适合由一个网关连接全部设备的家庭。纯局域网 entry 总会启动 LAN runtime，本地网关控制默认开启。三种模式都可设置网关地址和端口。
 - 局域网可用性宽限：局域网 entry 可设置网关断线后实体保持可用的时间（0-600 秒，默认 30 秒）；设为 0 则连接断开后实体立即不可用
 - 拓扑变化 Repairs 提示：设备/实体拓扑在启动后变化时创建 Home Assistant Repairs issue，并包含聚合数量和脱敏 diff 计数，默认启用
 
@@ -205,7 +206,8 @@ python3 scripts/sync_local_ha_runtime.py --config-dir /path/to/homeassistant/con
 - 区域和账号隔离基于 config entry：每个云端账号、区域和家庭组合对应一个 Home Assistant 配置条目。
 - 产品 schema 完整性优先：可用时同时读取并合并 v1 和 v2 schema 响应。
 - 云端事件通知使用显式 `live_updates` WebSocket runtime；私有部署 entry 使用同一 runtime，并可配置私有推送 URL。轮询仍作为默认全量状态刷新路径。
-- 本地网关控制通过局域网模式 entry 暴露，并由 `local_gateway_control` 选项控制。
+- 云端和私有部署 entry 通过 `local_gateway_control` 选项启用可选的 LAN runtime。纯局域网 entry 总会启动 LAN runtime。网关连接时，命令发给网关，不会再通过云端重发；网关未连接时，云端和私有部署 entry 的命令发往云端。
+- 打开该选项的云端或私有部署 entry 可在云端不可达时从网关启动，并在云端恢复后自动切回。
 - 设备导入过滤结合 diagnostics 预览、手动 options 规则、setup/options 真实设备 picker 选择，以及提交新设备来源实体前的保守 gate。
 - Registry 清理通过显式 dry-run 加 audit_id 二次确认服务执行，并通过 Home Assistant registry 禁用 stale entities。
 
@@ -214,6 +216,9 @@ python3 scripts/sync_local_ha_runtime.py --config-dir /path/to/homeassistant/con
 - 该集成不会把未支持或未知的可写能力泛化为普通 switch、select、number、text 或 button。
 - 未知标量属性只有在相关选项允许时，才可能成为保守的只读 sensor。
 - 设备导入过滤只作用于新的设备来源实体提交路径。
+- 网关不提供灯组内灯具所在的房间，因此局域网 entry 上这些灯没有区域，需要在 Home Assistant 中手动指定。
+- 局域网 entry 没有全屋灯。云端不可达时启动的 entry，其全屋灯、区域灯和只有云端才有的设备在云端恢复前不可用。
+- 打开本地网关控制后，不由所连网关管理的设备无法控制，因为命令不会发往云端。
 - 集成文本跟随 Home Assistant 系统语言，而不是各用户的个人资料语言；只有 select 选项名称跟随个人资料语言。英文和简体中文以外的语言（包括繁体中文）显示英文。
 - 调试服务只有在启用 `debug_mode` 后才可用。
 - 受控生产探针需要显式确认 flag；没有确认 flag 时必须保持 fail-closed。

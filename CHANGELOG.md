@@ -4,6 +4,60 @@ All notable changes to the Yeelight Pro integration will be documented in this f
 
 ## [Unreleased]
 
+### Added
+
+- Local gateway control in the options of cloud and private deployment
+  entries. Before, only LAN entries showed the switch, host, and port. It is off
+  by default and suits a home where one gateway serves every device: while the
+  gateway is connected, commands go to it and are not retried through the cloud.
+  While it is not connected, commands go to the cloud.
+
+### Changed
+
+- Each light group and each room is now its own device, created in the Home
+  Assistant area named like its Yeelight room. Before, they all sat on one
+  shared house device with no area. Existing entities move to the new devices
+  and keep their entity IDs, names you set, areas, and disabled state. An entity
+  you disabled stays on the house device until you enable it. Area lights and
+  the whole-home light stay on the house device.
+  - A call that targets a Home Assistant area now also reaches the room light and
+    the group lights in it. Before, it reached only the individual lights. Check
+    automations that toggle an area, because each of these lights toggles from
+    its own state.
+  - Display names of group and room controls no longer start with the house
+    name. On Home Assistant 2026.12, an entity you renamed shows as the device
+    name followed by your name.
+  - If you clear the area of a group or room device, Home Assistant releases that
+    refill an empty area set it again.
+  - After a downgrade, the group and room devices remain. Before you delete one,
+    check it for disabled entities.
+- A group or room renamed in the Yeelight app now renames its device in Home
+  Assistant. A name you gave the device in Home Assistant is kept.
+
+### Fixed
+
+- Show the real state of room, area, and whole-home lights. Yeelight reports no
+  power for them, so they showed off, or the last command sent from Home
+  Assistant. They are now on when any available light in them is on, off when all
+  are off, and unknown when none is available.
+- Show a room, area, or whole-home on/off command on its lights and groups at
+  once. Before, they changed only when the next report arrived.
+- Start a cloud or private entry from its gateway after any failure to reach the
+  cloud, when local gateway control is on. Before, a request that timed out or a
+  failed device fetch stopped the start-up. The gateway must connect and deliver
+  devices; otherwise Home Assistant retries.
+- Return to the cloud when it is reachable again. On older Home Assistant
+  versions, the reload stopped halfway and the entry stayed on the gateway. An
+  expired sign-in now asks you to sign in again, and the checks go on.
+- Keep the device and entity registries unchanged while an entry runs without
+  the cloud. Before, the partial device list from the gateway could add entities
+  and move or clean up registry entries. The device filter is not offered
+  during that time.
+- Retry the gateway every minute when a cloud or private entry cannot reach it
+  at start-up. Before, the gateway was not used until the next reload.
+- Fire one event for a panel press that both the cloud and the gateway report.
+  Before, an automation could run twice.
+
 ## [2.0.3] - 2026-12-24
 
 ### Fixed
