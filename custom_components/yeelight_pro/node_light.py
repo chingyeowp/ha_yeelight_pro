@@ -33,6 +33,7 @@ from .node_metadata import (
     topology_node_id,
     topology_node_params,
 )
+from .node_power import node_is_on
 from .utils import to_bool
 from .projector.light_helpers import (
     DEFAULT_MAX_COLOR_TEMP_KELVIN,
@@ -121,9 +122,9 @@ class YeelightProNodeLight(
         return to_bool(node.get("online"), default=True)
 
     @property
-    def is_on(self) -> bool:
-        """返回节点总控是否开启。"""
-        return to_bool(self._node_params.get("p"), default=False)
+    def is_on(self) -> bool | None:
+        """返回节点内是否有灯开启；没有可用的灯时返回 None（未知）。"""
+        return node_is_on(self.coordinator, self._node_kind, self._node_id)
 
     @property
     def brightness(self) -> int | None:

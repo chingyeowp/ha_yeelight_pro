@@ -9,6 +9,7 @@ from typing import Any, Dict
 from homeassistant.core import callback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
+from .home_layout import containing_contexts
 from .poll_wakeups import PollNodes, poll_wake_contexts
 from .runtime_bridge_types import RuntimeUpdateContext
 
@@ -53,6 +54,9 @@ class ScopedListenerCoordinator(DataUpdateCoordinator[Dict[int, Any]]):
             super().async_update_listeners()
             return
         wanted = {(_normalize_context_kind(kind), str(value)) for kind, value in contexts}
+        # 房间、区域和整屋的状态取自其中的灯，灯变化时一并唤醒。
+        for context in tuple(wanted):
+            wanted |= containing_contexts(self, context)
         notified = 0
         for update_callback, context in list(self._listeners.values()):
             if _runtime_context_matches(context, wanted):

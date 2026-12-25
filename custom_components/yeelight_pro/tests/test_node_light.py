@@ -26,7 +26,7 @@ def test_node_light_reads_cached_topology_state(
     node_id: str,
     expected_name: str | None,
 ) -> None:
-    """节点 light 应从对应拓扑缓存读取名称、状态和属性."""
+    """节点 light 应从对应拓扑缓存读取名称和属性；没有灯的节点开关状态未知."""
     setattr(
         mock_coordinator,
         collection,
@@ -45,7 +45,7 @@ def test_node_light_reads_cached_topology_state(
     assert entity.unique_id == scoped_entity_unique_id(scope, node_kind, node_id, "light")
     assert entity.name == expected_name
     assert entity.available is True
-    assert entity.is_on is True
+    assert entity.is_on is None
     assert entity.brightness == 204
     assert entity.color_temp_kelvin == 4000
     assert entity.supported_color_modes == {ColorMode.COLOR_TEMP}
@@ -53,14 +53,14 @@ def test_node_light_reads_cached_topology_state(
 
 
 def test_node_light_parses_string_power_and_online_values(mock_coordinator) -> None:
-    """节点 light 应按协议布尔字符串解析在线和开关状态。"""
+    """节点 light 应按协议布尔字符串解析在线状态，开关状态不取自节点行。"""
     mock_coordinator.rooms = [
         {"id": "room_1", "name": "客厅", "online": "false", "params": {"p": "false"}}
     ]
     entity = YeelightProNodeLight(mock_coordinator, "room", "room_1")
 
     assert entity.available is False
-    assert entity.is_on is False
+    assert entity.is_on is None
 
 
 def test_node_light_uses_kind_fallback_for_numeric_topology_name(
@@ -143,7 +143,7 @@ def test_node_light_unavailable_when_node_missing(mock_coordinator) -> None:
 
     assert entity.available is False
     assert entity.name is None
-    assert entity.is_on is False
+    assert entity.is_on is None
 
 
 @pytest.mark.asyncio
