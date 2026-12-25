@@ -7,8 +7,11 @@ because neither belongs to one room.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from .const import DOMAIN
@@ -54,11 +57,36 @@ def node_device_info(
 def node_device_identifiers(coordinator: Any) -> set[tuple[str, str]]:
     """Return the identifiers of every current group and room device."""
     return {
-        _identifier(coordinator, kind, node_id)
-        for kind in _MODEL_KEYS
-        for row in rows(coordinator, kind)
-        if (node_id := row_id(row, kind)) is not None
+        _identifier(coordinator, kind, node_id) for kind, node_id in _device_nodes(coordinator)
     }
+
+
+def sync_node_device_names(
+    device_registry: dr.DeviceRegistry, entry: ConfigEntry, coordinator: Any
+) -> None:
+    """Give registered group and room devices the names their nodes have now.
+
+    Entities create these devices, so a node without one is left alone, and so
+    is the device's area.
+    """
+    names = {
+        _identifier(coordinator, kind, node_id): node_device_fields(
+            coordinator, kind, node_id, localizer=coordinator.localizer
+        )["name"]
+        for kind, node_id in _device_nodes(coordinator)
+    }
+    for device in dr.async_entries_for_config_entry(device_registry, entry.entry_id):
+        name = next((names[item] for item in device.identifiers if item in names), None)
+        if name is not None and device.name != name:
+            device_registry.async_update_device(device.id, name=name)
+
+
+def _device_nodes(coordinator: Any) -> Iterator[tuple[str, str]]:
+    """Yield the kind and id of every current group and room."""
+    for kind in _MODEL_KEYS:
+        for row in rows(coordinator, kind):
+            if (node_id := row_id(row, kind)) is not None:
+                yield kind, node_id
 
 
 def _identifier(coordinator: Any, kind: str, node_id: str) -> tuple[str, str]:
@@ -66,4 +94,9 @@ def _identifier(coordinator: Any, kind: str, node_id: str) -> tuple[str, str]:
     return (DOMAIN, scoped_node_identifier(scope, kind, node_id))
 
 
-__all__ = ["node_device_fields", "node_device_identifiers", "node_device_info"]
+__all__ = [
+    "node_device_fields",
+    "node_device_identifiers",
+    "node_device_info",
+    "sync_node_device_names",
+]

@@ -17,6 +17,7 @@ from homeassistant.helpers import (
 from custom_components.yeelight_pro import async_remove_config_entry_device
 from custom_components.yeelight_pro.const import DOMAIN
 from custom_components.yeelight_pro.entity_lifecycle import async_preview_stale_registry_cleanup
+from custom_components.yeelight_pro.ha_device_registry import async_sync_gateway_devices
 
 from .node_device_helpers import (
     GROUP,
@@ -174,3 +175,48 @@ async def test_only_devices_of_missing_nodes_can_be_deleted(hass: HomeAssistant)
     assert await async_remove_config_entry_device(hass, entry, group) is True
     assert await async_remove_config_entry_device(hass, entry, room) is False
     assert ROOM["name"] == room.name
+
+
+async def _rename_and_poll(hass: HomeAssistant, entry: Any, client: Any) -> None:
+    """Rename the group and the room in the Yeelight app and poll once."""
+    client.get_groups.return_value = [{**GROUP, "name": "Ceiling lights"}]
+    client.get_rooms.return_value = [{**ROOM, "name": "Dining hall"}]
+    await hass.data[DOMAIN][entry.entry_id]["coordinator"].async_refresh()
+    await hass.async_block_till_done()
+
+
+async def test_renamed_group_and_room_rename_their_devices(hass: HomeAssistant) -> None:
+    entry = make_cloud_entry(hass)
+    client = make_home_client()
+    await set_up(hass, entry, client)
+    area_id = node_device(hass, entry, "group", 3001).area_id
+
+    await _rename_and_poll(hass, entry, client)
+
+    group = node_device(hass, entry, "group", 3001)
+    assert group.name == "Ceiling lights"
+    assert group.area_id == area_id
+    assert node_device(hass, entry, "room", 201).name == "Dining hall"
+
+
+async def test_device_the_user_renamed_keeps_that_name(hass: HomeAssistant) -> None:
+    entry = make_cloud_entry(hass)
+    client = make_home_client()
+    await set_up(hass, entry, client)
+    device = node_device(hass, entry, "group", 3001)
+    dr.async_get(hass).async_update_device(device.id, name_by_user="My lights")
+
+    await _rename_and_poll(hass, entry, client)
+
+    assert node_device(hass, entry, "group", 3001).name_by_user == "My lights"
+
+
+async def test_sync_creates_no_device_for_an_unregistered_group(hass: HomeAssistant) -> None:
+    entry = make_cloud_entry(hass)
+    await set_up(hass, entry, make_home_client())
+    coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
+    coordinator.groups = [*coordinator.groups, {"id": 3009, "name": "New group"}]
+
+    await async_sync_gateway_devices(hass, entry, coordinator)
+
+    assert node_device(hass, entry, "group", 3009) is None
