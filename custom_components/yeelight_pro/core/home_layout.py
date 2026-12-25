@@ -46,7 +46,7 @@ def groups_in(coordinator: Any, kind: str, node_id: str) -> list[str]:
     rooms = _member_rooms(coordinator, kind, node_id)
     return [
         group_id
-        for row in _rows(coordinator, "group")
+        for row in rows(coordinator, "group")
         if (group_id := row_id(row, "group")) is not None and _in_rooms(row, rooms)
     ]
 
@@ -67,7 +67,7 @@ def containing_contexts(
     contexts.update(("room", room) for room in _row_ids(coordinator, "room") if room in rooms)
     contexts.update(
         ("area", area_id)
-        for area in _rows(coordinator, "area")
+        for area in rows(coordinator, "area")
         if (area_id := row_id(area, "area")) is not None and rooms.intersection(_room_ids(area))
     )
     return contexts
@@ -80,7 +80,7 @@ def room_name(coordinator: Any, kind: str, node_id: str) -> str | None:
         return None
     if kind == "room":
         row = {"roomId": node_id}
-    return _room_name(row, [dict(room) for room in _rows(coordinator, "room")], [])
+    return _room_name(row, [dict(room) for room in rows(coordinator, "room")], [])
 
 
 def row_id(row: Mapping[str, Any], kind: str) -> str | None:
@@ -94,7 +94,7 @@ def row_id(row: Mapping[str, Any], kind: str) -> str | None:
 def find_row(coordinator: Any, kind: str, node_id: str) -> Mapping[str, Any] | None:
     """Return the current row of one room, area, house or group."""
     return next(
-        (row for row in _rows(coordinator, kind) if row_id(row, kind) == node_id),
+        (row for row in rows(coordinator, kind) if row_id(row, kind) == node_id),
         None,
     )
 
@@ -136,13 +136,16 @@ def _carries_light(payload: Mapping[str, Any]) -> bool:
 
 def _row_ids(coordinator: Any, kind: str) -> set[str]:
     return {
-        node_id for row in _rows(coordinator, kind) if (node_id := row_id(row, kind)) is not None
+        node_id for row in rows(coordinator, kind) if (node_id := row_id(row, kind)) is not None
     }
 
 
-def _rows(coordinator: Any, kind: str) -> Iterator[Mapping[str, Any]]:
-    rows = getattr(coordinator, NODE_COLLECTIONS.get(kind, ""), None)
-    return (row for row in rows if isinstance(row, Mapping)) if isinstance(rows, list) else iter(())
+def rows(coordinator: Any, kind: str) -> Iterator[Mapping[str, Any]]:
+    """Yield the current room, area, house or group rows."""
+    current = getattr(coordinator, NODE_COLLECTIONS.get(kind, ""), None)
+    for row in current if isinstance(current, list) else ():
+        if isinstance(row, Mapping):
+            yield row
 
 
 def _device_rows(coordinator: Any) -> Iterator[tuple[Any, Mapping[str, Any]]]:
@@ -161,4 +164,5 @@ __all__ = [
     "lights_in",
     "room_name",
     "row_id",
+    "rows",
 ]
