@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from typing import Any
 
+from .core.home_layout import NODE_COLLECTIONS, row_id
 from .house_metadata import house_device_fields
 from .identity import scoped_entity_unique_id
 from .localization import Localizer, node_key
@@ -12,16 +13,6 @@ from .utils import to_str
 
 NODE_LIGHT_KINDS = ("room", "area", "house")
 
-_NODE_COLLECTIONS = {
-    "room": "rooms",
-    "area": "areas",
-    "house": "houses",
-}
-_NODE_ID_KEYS = {
-    "room": ("id", "roomId", "room_id"),
-    "area": ("id", "areaId", "area_id", "groupId", "group_id"),
-    "house": ("id", "houseId", "house_id", "projectId", "project_id"),
-}
 _NODE_NAME_KEYS = {
     "room": ("name", "roomName", "room_name", "n"),
     "area": ("name", "areaName", "area_name", "groupName", "group_name", "n"),
@@ -36,7 +27,7 @@ _NODE_ICONS = {
 
 def iter_topology_node_rows(coordinator: Any, node_kind: str) -> Iterable[Mapping[str, Any]]:
     """Return cached topology rows for one supported node kind."""
-    collection = _NODE_COLLECTIONS.get(node_kind)
+    collection = NODE_COLLECTIONS.get(node_kind)
     if collection is None:
         return ()
     rows = getattr(coordinator, collection, None)
@@ -47,11 +38,7 @@ def iter_topology_node_rows(coordinator: Any, node_kind: str) -> Iterable[Mappin
 
 def topology_node_id(row: Mapping[str, Any], node_kind: str) -> str | None:
     """Return the stable source id for a topology node row."""
-    for key in _NODE_ID_KEYS.get(node_kind, ("id",)):
-        value = _text(row.get(key))
-        if value is not None:
-            return value
-    return None
+    return row_id(row, node_kind)
 
 
 def topology_node_name(

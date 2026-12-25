@@ -145,6 +145,11 @@ class YeelightProCoordinator(
             lan_runtime.on_connection_change = self._async_lan_connection_changed
 
     @property
+    def rows_from_gateway(self) -> bool:
+        """Return whether device and node rows are built from the gateway topology."""
+        return self.client is None
+
+    @property
     def transport_available(self) -> bool:
         """Return whether cloud polling or the LAN gateway socket carries live state."""
         return self._cloud_polling_healthy or lan_runtime_available(self._lan_runtime)
