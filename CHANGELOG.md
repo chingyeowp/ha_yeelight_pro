@@ -57,7 +57,9 @@ All notable changes to the Yeelight Pro integration will be documented in this f
 - Keep the device and entity registries unchanged while an entry runs without
   the cloud. Before, the partial device list from the gateway could add entities
   and move or clean up registry entries. The device filter is not offered
-  during that time.
+  during that time. Devices and entities also keep their names, models, areas,
+  and device links when the gateway names or groups them differently from the
+  cloud. Only what an entity can do, such as its color modes, follows the gateway.
 - Retry the gateway every minute when a cloud or private entry cannot reach it
   at start-up. Before, the gateway was not used until the next reload.
 - Fire one event for a panel press that both the cloud and the gateway report.
