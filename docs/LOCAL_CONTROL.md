@@ -22,6 +22,9 @@
 - Cloud 和 Private entry 可在通用设置中打开 `local_gateway_control`，默认关闭。纯局域网 entry 默认开启本地网关控制。
 - Cloud 和 Private entry 打开该选项且未配置 host 时，会按局域网协议进行一次 UDP discovery fallback，再尝试建立 TCP 会话。
 - 同一次按键可能同时由云端推送和网关上报，集成只触发一个事件。
+  - 两条上报需在 2 秒内到达，并且指向同一个按键，才视为同一次按键。
+  - 一条上报带按键编号而另一条不带时，两条都会触发事件，避免丢掉真实按键。
+  - 2 秒内连按同一个按键两次，且云端和网关各只送达其中一次时，只触发一个事件。
 - Push/LAN 属性更新进入 runtime bridge 后，会按产品 schema 重新构建 canonical runtime state，避免绕过 schema-aware 状态转换。
 
 ## 控制命令的路由

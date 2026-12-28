@@ -56,7 +56,9 @@ All notable changes to the Yeelight Pro integration will be documented in this f
 - Retry the gateway every minute when a cloud or private entry cannot reach it
   at start-up. Before, the gateway was not used until the next reload.
 - Fire one event for a panel press that both the cloud and the gateway report.
-  Before, an automation could run twice.
+  Before, an automation could run twice. The two reports must name the same
+  button and arrive within 2 seconds of each other. A press still fires twice
+  when only one of the reports names its button.
 
 ## [2.0.3] - 2026-12-24
 
