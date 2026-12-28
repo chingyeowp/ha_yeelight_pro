@@ -50,6 +50,7 @@ class FakeGateway:
     def __init__(self, nodes: tuple[dict[str, Any], ...] | None = GATEWAY_NODES) -> None:
         """Serve ``nodes``, or nothing when None."""
         self.nodes = nodes
+        self.room_name = ROOM["name"]
         self.host = ""
         self.port = 0
         self.endpoint_kind = "gateway"
@@ -94,7 +95,7 @@ class FakeGateway:
                 {"id": node["id"], "nt": node["nt"], "params": {"p": True}} for node in self.nodes
             ],
         })
-        await self.deliver({"id": 2, "rooms": [{"id": ROOM["id"], "n": ROOM["name"]}]})
+        await self.deliver({"id": 2, "rooms": [{"id": ROOM["id"], "n": self.room_name}]})
 
     async def deliver(self, payload: Mapping[str, Any]) -> None:
         """Hand one frame to the integration."""
