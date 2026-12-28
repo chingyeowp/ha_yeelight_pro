@@ -22,7 +22,6 @@ from .house_metadata import house_device_fields, house_device_identifiers
 from .identity import coordinator_identity_scope, scoped_node_identifier
 from .localization import Localizer
 from .node_metadata import topology_node_name
-from .registry_freeze import is_cloud_degraded, registered_device_info
 
 _MODEL_KEYS = {"group": "model_light_group", "room": "model_room"}
 
@@ -51,30 +50,15 @@ def node_device_info(
     node_id: str,
     *,
     localizer: Localizer,
-    domain: str = "",
-    unique_id: str = "",
-) -> DeviceInfo | None:
-    """Return the device a node control belongs to, preserving its link while degraded."""
-    if is_cloud_degraded(coordinator) and domain and unique_id:
-        return registered_device_info(coordinator.hass, domain, unique_id)
+) -> DeviceInfo:
+    """Return the device a node control belongs to."""
     fields = node_device_fields(coordinator, kind, node_id, localizer=localizer)
-    identifiers = fields["identifiers"]
-    name = fields["name"]
-    model = fields["model"]
-    manufacturer = fields["manufacturer"]
-    if area := fields.get("suggested_area"):
-        return DeviceInfo(
-            identifiers=identifiers,
-            name=name,
-            model=model,
-            manufacturer=manufacturer,
-            suggested_area=area,
-        )
     return DeviceInfo(
-        identifiers=identifiers,
-        name=name,
-        model=model,
-        manufacturer=manufacturer,
+        identifiers=fields["identifiers"],
+        name=fields["name"],
+        model=fields["model"],
+        manufacturer=fields["manufacturer"],
+        suggested_area=fields.get("suggested_area"),
     )
 
 

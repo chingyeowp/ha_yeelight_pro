@@ -46,17 +46,26 @@ All notable changes to the Yeelight Pro integration will be documented in this f
   cloud, when local gateway control is on. Before, a request that timed out or a
   failed device fetch stopped the start-up. The gateway must connect and deliver
   devices; otherwise Home Assistant retries.
+- Start a cloud or private entry from its gateway when the cloud refuses the
+  sign-in, if local gateway control is on, and ask you to sign in again.
+  Before, the entry did not start until you signed in, also when a sign-in
+  expired during the reload that returns to the cloud. Without a gateway that
+  delivers devices, the entry still waits for the sign-in.
 - Return to the cloud when it is reachable again. On older Home Assistant
   versions, the reload stopped halfway and the entry stayed on the gateway. An
   expired sign-in now asks you to sign in again, and the checks go on.
 - Keep the device and entity registries unchanged while an entry runs without
   the cloud. Before, the partial device list from the gateway could add entities
   and move or clean up registry entries. The device filter is not offered
-  during that time.
+  during that time. Devices and entities also keep their names, models, areas,
+  and device links when the gateway names or groups them differently from the
+  cloud. Only what an entity can do, such as its color modes, follows the gateway.
 - Retry the gateway every minute when a cloud or private entry cannot reach it
   at start-up. Before, the gateway was not used until the next reload.
 - Fire one event for a panel press that both the cloud and the gateway report.
-  Before, an automation could run twice.
+  Before, an automation could run twice. The two reports must name the same
+  button and arrive within 2 seconds of each other. A press still fires twice
+  when only one of the reports names its button.
 
 ## [2.0.3] - 2026-12-24
 
