@@ -21,13 +21,11 @@ from custom_components.yeelight_pro.const import (
 
 from .degraded_helpers import (
     FakeGateway,
-    cloud_client,
     gateway_runtime,
-    make_cloud_entry,
     make_private_entry,
     make_whole_home_client,
-    set_up,
 )
+from .node_device_helpers import cloud_client, make_cloud_entry, set_up
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 

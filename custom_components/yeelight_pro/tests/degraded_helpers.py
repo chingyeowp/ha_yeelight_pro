@@ -9,7 +9,6 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.yeelight_pro.const import (
@@ -20,107 +19,10 @@ from custom_components.yeelight_pro.const import (
 )
 from custom_components.yeelight_pro.core.exceptions import ConnectionError as CloudUnavailable
 from custom_components.yeelight_pro.entry_migration import normalize_entry_data
-from custom_components.yeelight_pro.identity import (
-    entry_identity_scope,
-    scoped_entity_unique_id,
-    scoped_house_identifier,
-)
-
 from custom_components.yeelight_pro.lan_runtime_health import LanRuntimeHealth
 
-from .config_entry_lifecycle_helpers import make_client, make_config_entry
-
-HOUSE_ID = 12345
-HOUSE_NAME = "Maple House"
-GROUP = {
-    "id": 3001,
-    "name": "Track lights",
-    "roomId": 201,
-    "params": {"p": True, "l": 50, "ct": 4000},
-}
-ROOM = {"id": 201, "name": "Dining"}
-
-
-def make_home_client(**rows: Any) -> AsyncMock:
-    """Return a cloud client that serves one lamp, one group and one room."""
-    client = make_client()
-    client.get_devices.return_value = rows.get("devices", [lamp(1, on=True)])
-    client.get_groups.return_value = rows.get("groups", [dict(GROUP)])
-    client.get_rooms.return_value = rows.get("rooms", [dict(ROOM)])
-    client.get_areas.return_value = rows.get("areas", [])
-    client.get_house_snapshot.return_value = {"data": {"id": HOUSE_ID, "name": HOUSE_NAME}}
-    return client
-
-
-def make_cloud_entry(hass: HomeAssistant, **options: Any) -> MockConfigEntry:
-    """Return a Cloud config entry that has not been set up yet."""
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        entry_id="entry_1",
-        data=dict(make_config_entry().data),
-        options={CONF_LIVE_UPDATES: False, **options},
-    )
-    entry.add_to_hass(hass)
-    return entry
-
-
-@contextmanager
-def cloud_client(client: AsyncMock) -> Iterator[None]:
-    """Serve ``client`` to every setup inside the block."""
-    with patch("custom_components.yeelight_pro.YeelightProClient", return_value=client):
-        yield
-
-
-async def set_up(hass: HomeAssistant, entry: MockConfigEntry, client: AsyncMock) -> None:
-    """Set the entry up through Home Assistant and wait for its platforms."""
-    with cloud_client(client):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-
-
-def scope(entry: MockConfigEntry) -> str:
-    """Return the entry's identity scope."""
-    return entry_identity_scope(entry.data, HOUSE_ID)
-
-
-def unique_id(entry: MockConfigEntry, *parts: Any) -> str:
-    """Return the unique_id of a house-level entity."""
-    return scoped_entity_unique_id(scope(entry), *parts)
-
-
-def add_house_device(hass: HomeAssistant, entry: MockConfigEntry) -> dr.DeviceEntry:
-    """Register the shared house device for room and group controls."""
-    return dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id,
-        identifiers={(DOMAIN, scoped_house_identifier(scope(entry), HOUSE_ID))},
-        name=HOUSE_NAME,
-    )
-
-
-def registered(hass: HomeAssistant, domain: str, uid: str) -> er.RegistryEntry:
-    """Return the registry row of one entity."""
-    registry = er.async_get(hass)
-    entity_id = registry.async_get_entity_id(domain, DOMAIN, uid)
-    assert entity_id is not None
-    row = registry.async_get(entity_id)
-    assert row is not None
-    return row
-
-
-def lamp(
-    device_id: int, *, on: bool, room: int | None = 201, online: bool = True
-) -> dict[str, Any]:
-    """Build one cloud lamp row."""
-    row: dict[str, Any] = {
-        "id": device_id,
-        "name": f"Lamp {device_id}",
-        "category": "light",
-        "pid": 100,
-        "online": online,
-        "properties": [{"propId": "p", "value": on}, {"propId": "l", "value": 20}],
-    }
-    return row if room is None else {**row, "roomId": room}
-
+from .node_device_helpers import GROUP, HOUSE_ID, ROOM, cloud_client, make_home_client
+from .node_member_helpers import lamp
 
 LAMP_ID = 1
 CLOUD_ONLY_LAMP_ID = 4
@@ -214,9 +116,12 @@ class FakeGateway:
 
 def make_whole_home_client() -> AsyncMock:
     """Return a cloud client with two lamps, a group, a room and an area."""
-    return make_home_client(
-        devices=[lamp(LAMP_ID, on=True), lamp(CLOUD_ONLY_LAMP_ID, on=False)], areas=[AREA]
-    )
+    client = make_home_client(areas=[AREA])
+    client.get_devices.return_value = [
+        lamp(LAMP_ID, on=True),
+        lamp(CLOUD_ONLY_LAMP_ID, on=False),
+    ]
+    return client
 
 
 @contextmanager

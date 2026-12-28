@@ -22,15 +22,14 @@ from custom_components.yeelight_pro.core.exceptions import (
 
 from .degraded_helpers import (
     FakeGateway,
-    cloud_client,
     fast_background_checks,
     gateway_runtime,
-    make_cloud_entry,
     make_private_entry,
     make_whole_home_client,
     turn_control_on,
     until,
 )
+from .node_device_helpers import cloud_client, make_cloud_entry
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 

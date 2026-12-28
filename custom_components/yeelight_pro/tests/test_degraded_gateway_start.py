@@ -30,16 +30,13 @@ from custom_components.yeelight_pro.registry_freeze import is_entry_degraded
 
 from .degraded_helpers import (
     FakeGateway,
-    cloud_client,
     fast_background_checks,
     gateway_runtime,
-    make_cloud_entry,
     make_whole_home_client,
-    registered,
     turn_control_on,
-    unique_id,
     until,
 )
+from .node_device_helpers import cloud_client, make_cloud_entry, registered, unique_id
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations", "fast_checks")
 
@@ -293,8 +290,6 @@ async def test_retry_restores_availability_without_state_change(
         entry = await _start(hass, client, gateway)
         loaded = hass.data[DOMAIN][entry.entry_id]
         room = registered(hass, "light", unique_id(entry, "room", 201, "light"))
-        initial_state = hass.states.get(room.entity_id).state
-        assert initial_state in {"on", "off"}
         client.get_devices.side_effect = CloudUnavailable("down")
         await loaded["coordinator"].async_refresh()
         assert hass.states.get(room.entity_id).state == "unavailable"
@@ -302,7 +297,7 @@ async def test_retry_restores_availability_without_state_change(
         await loaded["gateway_retry"]
         await hass.async_block_till_done()
 
-    assert hass.states.get(room.entity_id).state == initial_state
+    assert hass.states.get(room.entity_id).state == "on"
     assert "Yeelight Pro LAN runtime started" in caplog.text
     assert gateway.host and gateway.host not in caplog.text
     assert str(gateway.port) not in caplog.text

@@ -22,19 +22,15 @@ from custom_components.yeelight_pro.registry_cleanup_service import ERROR_ENTRY_
 from custom_components.yeelight_pro.registry_freeze import is_cloud_degraded
 
 from .degraded_helpers import (
-    FakeGateway,
     GATEWAY_NODES,
     LAMP_ID,
-    add_house_device,
+    FakeGateway,
     gateway_lamp,
-    make_cloud_entry,
     make_whole_home_client,
-    registered,
-    set_up,
     start_degraded,
-    unique_id,
 )
 from .lan_fixture_house import async_setup_fixture_house
+from .node_device_helpers import add_house_device, make_cloud_entry, registered, set_up, unique_id
 from .registry_cleanup_service_helpers import admin_context, call_cleanup_registry
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
@@ -78,7 +74,7 @@ async def test_degraded_start_leaves_both_registries_alone(hass: HomeAssistant) 
     assert _registries(hass, entry) == before
 
 
-async def test_registered_group_light_works_from_the_gateway(
+async def test_registered_group_and_room_lights_work_from_the_gateway(
     hass: HomeAssistant,
 ) -> None:
     gateway = FakeGateway()
@@ -205,7 +201,7 @@ def test_a_coordinator_without_the_flag_is_not_degraded() -> None:
     assert not is_cloud_degraded(None)
 
 
-async def test_reenabled_room_keeps_house_device_during_outage(hass: HomeAssistant) -> None:
+async def test_enabled_legacy_room_keeps_house_device_during_outage(hass: HomeAssistant) -> None:
     entry = make_cloud_entry(hass)
     house = add_house_device(hass, entry)
     registry = er.async_get(hass)

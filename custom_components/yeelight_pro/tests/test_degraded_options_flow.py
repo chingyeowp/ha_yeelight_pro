@@ -12,13 +12,8 @@ from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.yeelight_pro.const import DOMAIN
 
-from .degraded_helpers import (
-    FakeGateway,
-    make_cloud_entry,
-    make_whole_home_client,
-    set_up,
-    start_degraded,
-)
+from .degraded_helpers import FakeGateway, make_whole_home_client, start_degraded
+from .node_device_helpers import make_cloud_entry, set_up
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 
