@@ -105,15 +105,13 @@ class YeelightProNodeLight(
         )
 
     @property
-    def device_info(self) -> DeviceInfo | None:
+    def device_info(self) -> DeviceInfo:
         """返回房间自己的设备信息；区域和整屋仍用家庭设备。"""
         return node_device_info(
             self.coordinator,
             self._node_kind,
             self._node_id,
             localizer=self.coordinator.localizer,
-            domain="light",
-            unique_id=self.unique_id or "",
         )
 
     @property
