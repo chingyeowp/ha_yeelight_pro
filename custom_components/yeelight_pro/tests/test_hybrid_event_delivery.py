@@ -34,15 +34,14 @@ class _Presses:
 
         hass.bus.async_listen(DEVICE_EVENT_TYPE, _collect)
 
-    async def gateway(self, key: int = 1) -> None:
-        """Report one press through the gateway."""
+    async def gateway(self, key: int | None = 1) -> None:
+        """Report one press through the gateway; ``None`` leaves the button out."""
         self._message += 1
+        params = {"count": 1} if key is None else {"key": key, "count": 1}
         await self.coordinator.async_handle_lan_payload({
             "id": self._message,
             "method": "gateway_post.event",
-            "nodes": [
-                {"id": PANEL_ID, "nt": 2, "value": "panel.click", "params": {"key": key, "count": 1}}
-            ],
+            "nodes": [{"id": PANEL_ID, "nt": 2, "value": "panel.click", "params": params}],
         })
         await self._hass.async_block_till_done()
 
@@ -139,21 +138,52 @@ async def test_cloud_report_that_names_only_the_component_is_recognised(
     assert presses.fired == ["button_2"]
 
 
-async def test_cloud_report_without_a_button_is_recognised(presses: _Presses) -> None:
-    await presses.gateway(key=2)
-    await presses.cloud(params={})
-
-    assert presses.fired == ["button_2"]
-
-
-async def test_later_press_from_the_other_transport_fires(
-    presses: _Presses, clock: MagicMock
+@pytest.mark.parametrize("order", [("gateway", "cloud"), ("cloud", "gateway")])
+async def test_reports_without_a_button_from_both_fire_once(
+    presses: _Presses, order: tuple[str, str]
 ) -> None:
-    await presses.gateway()
-    clock.return_value += 60
-    await presses.cloud()
+    for transport in order:
+        if transport == "gateway":
+            await presses.gateway(key=None)
+        else:
+            await presses.cloud(params={})
 
-    assert presses.fired == ["button_1", "button_1"]
+    assert presses.fired == ["node_type_2"]
+
+
+@pytest.mark.parametrize("key", [1, 2])
+@pytest.mark.parametrize("gateway_first", [True, False], ids=["gateway first", "cloud first"])
+async def test_report_without_a_button_never_hides_a_named_button(
+    presses: _Presses, key: int, gateway_first: bool
+) -> None:
+    """A report that names no button may be another button, so both fire in either order."""
+    if gateway_first:
+        await presses.gateway(key=key)
+    await presses.cloud(params={})
+    if not gateway_first:
+        await presses.gateway(key=key)
+
+    assert sorted(presses.fired) == [f"button_{key}", "node_type_2"]
+
+
+@pytest.mark.parametrize(
+    ("seconds_apart", "fired"),
+    [(1.0, ["button_1"]), (2.5, ["button_1", "button_1"]), (60.0, ["button_1", "button_1"])],
+    ids=["slow second report", "second press soon after", "second press much later"],
+)
+@pytest.mark.parametrize("order", [("gateway", "cloud"), ("cloud", "gateway")])
+async def test_only_a_report_that_follows_closely_is_the_same_press(
+    presses: _Presses,
+    clock: MagicMock,
+    order: tuple[str, str],
+    seconds_apart: float,
+    fired: list[str],
+) -> None:
+    await getattr(presses, order[0])()
+    clock.return_value += seconds_apart
+    await getattr(presses, order[1])()
+
+    assert presses.fired == fired
 
 
 @pytest.mark.parametrize("degraded", [False, True], ids=["LAN entry", "cloud down"])
@@ -169,17 +199,11 @@ async def test_entry_that_hears_only_its_gateway_fires_once(
     assert presses.fired == ["button_1"]
 
 
-async def test_unknown_report_preserves_exact_button_matches(presses: _Presses) -> None:
+async def test_report_without_a_button_leaves_named_matches_alone(presses: _Presses) -> None:
     await presses.gateway(1)
     await presses.gateway(2)
     await presses.cloud(params={})
     await presses.cloud()
+    await presses.cloud(componentId="button_2", params={})
 
-    assert presses.fired == ["button_1", "button_2"]
-
-
-async def test_unknown_cloud_press_cannot_hide_gateway_button(presses: _Presses) -> None:
-    await presses.cloud(params={})
-    await presses.gateway(2)
-
-    assert presses.fired == ["node_type_2", "button_2"]
+    assert presses.fired == ["button_1", "button_2", "node_type_2"]
