@@ -70,6 +70,7 @@ from .refresh_service import async_register_refresh_service
 from .registry_cleanup_service import async_register_registry_cleanup_service
 from .runtime_options import entry_options as _entry_options
 from .startup_fallback import (
+    CloudStart,
     async_cloud_accepts_entry,
     async_first_refresh_from_cloud,
     async_start_degraded_gateway,
@@ -148,7 +149,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             failed_token=failed_token,
         )
     )
-    cloud_degraded = not await async_cloud_accepts_entry(hass, entry, client)
+    cloud = await async_cloud_accepts_entry(hass, entry, client)
     # The check stores a refreshed sign-in in the entry.
     entry_data = normalize_entry_data(entry.data)
 
@@ -166,12 +167,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
 
         # 首次数据更新；云端不可用时跳过云端全量刷新，改由 LAN 拓扑推送填充设备
-        if not cloud_degraded:
-            cloud_degraded = not await async_first_refresh_from_cloud(entry, coordinator)
+        if cloud is CloudStart.READY:
+            cloud = await async_first_refresh_from_cloud(entry, coordinator)
+        cloud_degraded = cloud is not CloudStart.READY
         if cloud_degraded:
             _LOGGER.warning(
-                "Yeelight Pro cloud unavailable at startup; starting from LAN gateway "
-                "topology and retrying the cloud in the background"
+                "Yeelight Pro cloud %s at startup; starting from LAN gateway "
+                "topology and retrying the cloud in the background",
+                "refused the sign-in" if cloud is CloudStart.SIGN_IN_REFUSED else "unavailable",
             )
             mark_coordinator_lan_only(coordinator)
             coordinator.data = {}
@@ -215,7 +218,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     try:
         if cloud_degraded:
             _attach_lan_runtime(
-                coordinator, runtime_data, await async_start_degraded_gateway(entry, coordinator)
+                coordinator,
+                runtime_data,
+                await async_start_degraded_gateway(entry, coordinator, cloud),
             )
         else:
             push_manager = await async_start_live_runtime(hass, entry, coordinator)
@@ -234,6 +239,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 async_wait_for_cloud_recovery(hass, entry, client, house_id),
                 "yeelight_pro cloud recovery",
             )
+        if cloud is CloudStart.SIGN_IN_REFUSED:
+            entry.async_start_reauth(hass)
     except BaseException:
         await _async_cleanup_failed_setup(hass, entry, runtime_data)
         raise

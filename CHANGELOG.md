@@ -46,6 +46,11 @@ All notable changes to the Yeelight Pro integration will be documented in this f
   cloud, when local gateway control is on. Before, a request that timed out or a
   failed device fetch stopped the start-up. The gateway must connect and deliver
   devices; otherwise Home Assistant retries.
+- Start a cloud or private entry from its gateway when the cloud refuses the
+  sign-in, if local gateway control is on, and ask you to sign in again.
+  Before, the entry did not start until you signed in, also when a sign-in
+  expired during the reload that returns to the cloud. Without a gateway that
+  delivers devices, the entry still waits for the sign-in.
 - Return to the cloud when it is reachable again. On older Home Assistant
   versions, the reload stopped halfway and the entry stayed on the gateway. An
   expired sign-in now asks you to sign in again, and the checks go on.
