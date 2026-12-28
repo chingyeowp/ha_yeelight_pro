@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import MagicMock
 
+import attr
 import pytest
 
 from homeassistant.core import HomeAssistant
@@ -36,18 +37,42 @@ from .registry_cleanup_service_helpers import admin_context, call_cleanup_regist
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 
 
+# What an entity can do follows the gateway's view of the device, and the time is of any write.
+_NOT_FROZEN = {"capabilities", "supported_features", "modified_at"}
+
+
+def _row(entry: Any) -> dict[str, Any]:
+    """Return every stored field of one registry row that a gateway may not change."""
+    return {
+        field.name: getattr(entry, field.name)
+        for field in attr.fields(type(entry))
+        if field.eq and field.name not in _NOT_FROZEN
+    }
+
+
 def _registries(hass: HomeAssistant, entry: Any) -> tuple[Any, ...]:
-    """Return what the integration may not change, and leave out what HA refreshes."""
+    """Return every device, entity and area of the entry as the registries store them."""
     entities = {
-        row.entity_id: (row.unique_id, row.device_id, row.name, row.area_id, row.disabled_by)
+        row.entity_id: _row(row)
         for row in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     }
     devices = {
-        device.id: (device.identifiers, device.area_id, device.name_by_user, device.disabled_by)
+        device.id: _row(device)
         for device in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     }
     areas = {area.name for area in ar.async_get(hass).async_list_areas()}
     return entities, devices, areas
+
+
+async def _run_from_the_cloud(hass: HomeAssistant, entry: Any, starts: int = 2) -> None:
+    """Start from the cloud and stop again.
+
+    Home Assistant completes a new row on the start after the one that created
+    it. From the second start on, a start with the cloud changes no registry.
+    """
+    for _ in range(starts):
+        await set_up(hass, entry, make_whole_home_client())
+        await hass.config_entries.async_unload(entry.entry_id)
 
 
 async def _healthy_then_degraded(
@@ -55,9 +80,8 @@ async def _healthy_then_degraded(
 ) -> tuple[Any, tuple[Any, ...]]:
     """Register the home from the cloud, restart without it, return the first registries."""
     entry = make_cloud_entry(hass)
-    await set_up(hass, entry, make_whole_home_client())
+    await _run_from_the_cloud(hass, entry)
     before = _registries(hass, entry)
-    await hass.config_entries.async_unload(entry.entry_id)
     await start_degraded(hass, entry, gateway)
     return entry, before
 
@@ -66,12 +90,59 @@ def _coordinator(hass: HomeAssistant, entry: Any) -> Any:
     return hass.data[DOMAIN][entry.entry_id]["coordinator"]
 
 
+async def test_another_start_with_the_cloud_changes_no_registry(hass: HomeAssistant) -> None:
+    """Whatever a start from the gateway changes is therefore its own doing."""
+    entry = make_cloud_entry(hass)
+    await _run_from_the_cloud(hass, entry)
+    before = _registries(hass, entry)
+
+    await _run_from_the_cloud(hass, entry, starts=1)
+
+    assert _registries(hass, entry) == before
+
+
 async def test_degraded_start_leaves_both_registries_alone(hass: HomeAssistant) -> None:
     """The gateway lists a lamp the cloud never did and lacks one the cloud had."""
     entry, before = await _healthy_then_degraded(hass, FakeGateway())
 
     assert is_cloud_degraded(_coordinator(hass, entry))
     assert _registries(hass, entry) == before
+
+
+def _renaming_gateway() -> FakeGateway:
+    """Return a gateway that names every lamp, group and room differently from the cloud."""
+    gateway = FakeGateway(tuple({**node, "n": f"{node['n']} (LAN)"} for node in GATEWAY_NODES))
+    gateway.room_name = "Dining (LAN)"
+    return gateway
+
+
+async def test_gateway_names_rename_no_device_and_no_entity(hass: HomeAssistant) -> None:
+    entry, before = await _healthy_then_degraded(hass, _renaming_gateway())
+
+    assert _registries(hass, entry) == before
+
+
+def _shown_names(hass: HomeAssistant) -> dict[str, str]:
+    """Return the name of every entity the integration provides right now."""
+    return {
+        state.entity_id: state.name
+        for state in hass.states.async_all()
+        if not state.attributes.get("restored")
+    }
+
+
+async def test_entities_keep_the_names_they_show(hass: HomeAssistant) -> None:
+    entry = make_cloud_entry(hass)
+    await _run_from_the_cloud(hass, entry, starts=1)
+    await set_up(hass, entry, make_whole_home_client())
+    shown = _shown_names(hass)
+    await hass.config_entries.async_unload(entry.entry_id)
+
+    await start_degraded(hass, entry, _renaming_gateway())
+
+    now = _shown_names(hass)
+    assert len(now) > 5
+    assert now == {entity_id: shown[entity_id] for entity_id in now}
 
 
 async def test_registered_group_and_room_lights_work_from_the_gateway(
@@ -209,9 +280,8 @@ async def test_enabled_legacy_room_keeps_house_device_during_outage(hass: HomeAs
         "light", DOMAIN, unique_id(entry, "room", 201, "light"),
         config_entry=entry, device_id=house.id, disabled_by=er.RegistryEntryDisabler.USER,
     )
-    await set_up(hass, entry, make_whole_home_client())
+    await _run_from_the_cloud(hass, entry)
     assert registered(hass, "light", room.unique_id).device_id == house.id
-    await hass.config_entries.async_unload(entry.entry_id)
     registry.async_update_entity(room.entity_id, disabled_by=None)
     before = _registries(hass, entry)
 
