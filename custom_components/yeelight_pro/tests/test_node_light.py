@@ -139,10 +139,12 @@ async def test_node_light_passes_transition_duration(mock_coordinator) -> None:
     await entity.async_turn_off(**{ATTR_TRANSITION: 0.5})
 
     assert mock_coordinator.async_control_node.await_args_list[0].kwargs == {
-        "duration": 1250, "member_power": MemberPowerWrites()
+        "duration": 1250,
+        "member_power": MemberPowerWrites(),
     }
     assert mock_coordinator.async_control_node.await_args_list[1].kwargs == {
-        "duration": 500, "member_power": MemberPowerWrites()
+        "duration": 500,
+        "member_power": MemberPowerWrites(),
     }
 
 

@@ -24,7 +24,7 @@ from .lan_control import (
     lan_runtime_connected,
 )
 from .group_rows import GroupWriteHold
-from .member_command_feedback import MemberPowerWrites, by_numeric_id
+from .member_command_feedback import MemberPowerWrites
 from .runtime_bridge_types import RuntimeUpdateContext
 from .runtime_state import (
     RuntimeStateStore,
@@ -64,6 +64,11 @@ class _ControlCoordinator(Protocol):
 
     async def async_request_refresh(self) -> None:
         """Request a coordinator refresh."""
+
+    def apply_member_command_feedback(
+        self, member_power: MemberPowerWrites
+    ) -> set[RuntimeUpdateContext]:
+        """Store acknowledged member power."""
 
     async def async_control_node(
         self,
@@ -279,12 +284,7 @@ class CoordinatorControlMixin:
         ):
             changed.add((node_kind, str(normalized_node_id)))
         if member_power is not None and "p" in params:
-            for device_id, values in by_numeric_id(member_power.devices):
-                if _store_device_runtime_update(self, device_id, values):
-                    changed.add(("device", str(device_id)))
-            for group_id, values in by_numeric_id(member_power.groups):
-                if _store_group_update(self, group_id, values):
-                    changed.add(("group", str(group_id)))
+            changed.update(self.apply_member_command_feedback(member_power))
         if changed:
             self.async_update_listeners(changed)
 

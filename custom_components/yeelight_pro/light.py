@@ -19,12 +19,12 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from .const import DOMAIN
 from .core.coordinator import YeelightProCoordinator
 from .core.exceptions import YeelightProError
+from .core.home_layout import row_id, rows
 from .entity import YeelightProEntity
 from .entity_device_id import source_device_id
 from .dynamic_entities import async_track_dynamic_entities
 from .entity_english_id import DeviceEnglishEntityId
 from .entity_errors import raise_service_error
-from .core.home_layout import row_id, rows
 from .identity import device_entity_unique_id
 from .light_control_helpers import transition_duration_ms
 from .light_group import YeelightProGroupLight

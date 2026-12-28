@@ -20,7 +20,7 @@ from .ha_house_registry import sync_house_device
 from .ha_registry_compat import added_identity_kwargs, method_supports
 from .house_metadata import house_device_identifiers
 from .localization import Localizer
-from .node_device import node_device_identifiers, sync_node_device_names
+from .node_device import active_node_device_identifiers, sync_node_device_names
 from .ha_device_registry_source import (
     source_device_id_from_unique_id,
     source_device_ids as payload_source_device_ids,
@@ -196,7 +196,7 @@ def active_device_identifiers(
     if coordinator.house_id is not None:
         identifiers.update(house_device_identifiers(coordinator))
 
-    identifiers.update(node_device_identifiers(coordinator))
+    identifiers.update(active_node_device_identifiers(coordinator))
 
     for device_payload in coordinator.get_gateway_devices().values():
         identifiers.update(device_payload_identifiers(device_payload))

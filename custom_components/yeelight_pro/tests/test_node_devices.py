@@ -88,6 +88,13 @@ def test_group_without_a_known_room_suggests_no_area(home: Any) -> None:
     assert "suggested_area" not in fields
 
 
+@pytest.mark.parametrize("key", ["roomid", "roomId", "room_id", "roomIds", "room_ids", "roomids"])
+def test_group_resolves_room_id_aliases(home: Any, key: str) -> None:
+    home.groups = [{"group_id": 3001, key: [201] if key.endswith("s") else 201}]
+    fields = node_device_fields(home, "group", "3001", localizer=CHINESE_LOCALIZER)
+    assert fields["suggested_area"] == "Dining"
+
+
 @pytest.mark.parametrize("kind", ["group", "room"])
 def test_candidate_name_equals_entity_name(home: Any, kind: str) -> None:
     """The registry pass writes the candidate's name over the entity's."""

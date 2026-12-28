@@ -116,9 +116,12 @@ class FakeGateway:
 
 def make_whole_home_client() -> AsyncMock:
     """Return a cloud client with two lamps, a group, a room and an area."""
-    return make_home_client(
-        devices=[lamp(LAMP_ID, on=True), lamp(CLOUD_ONLY_LAMP_ID, on=False)], areas=[AREA]
-    )
+    client = make_home_client(areas=[AREA])
+    client.get_devices.return_value = [
+        lamp(LAMP_ID, on=True),
+        lamp(CLOUD_ONLY_LAMP_ID, on=False),
+    ]
+    return client
 
 
 @contextmanager

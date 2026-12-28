@@ -5,13 +5,13 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from typing import Any
 
+from .core.home_layout import row_id, rows
 from .device_display import suggested_entity_object_id
 from .entity_candidate_types import EntityCandidate, EntityCandidateCoordinator
 from .entity_category import ENTITY_CATEGORY_CONFIG, ENTITY_CATEGORY_DIAGNOSTIC
 from .house_metadata import house_device_fields
 from .identity import coordinator_identity_scope, entity_unique_id
 from .localization import Localizer, analytics_key
-from .core.home_layout import row_id, rows
 from .node_metadata import (
     NODE_LIGHT_KINDS,
     node_kind_icon,

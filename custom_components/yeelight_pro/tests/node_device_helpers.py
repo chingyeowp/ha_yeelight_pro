@@ -20,7 +20,6 @@ from custom_components.yeelight_pro.identity import (
 
 from .config_entry_lifecycle_helpers import make_client, make_config_entry
 from .ha_device_registry_helpers import registry_device
-from .node_member_helpers import lamp
 
 HOUSE_ID = 12345
 HOUSE_NAME = "Maple House"
@@ -34,9 +33,8 @@ ROOM = {"id": 201, "name": "Dining"}
 
 
 def make_home_client(**rows: Any) -> AsyncMock:
-    """Return a cloud client that serves one lamp, one group and one room."""
+    """Return a cloud client that serves one group and one room."""
     client = make_client()
-    client.get_devices.return_value = rows.get("devices", [lamp(1, on=True)])
     client.get_groups.return_value = rows.get("groups", [dict(GROUP)])
     client.get_rooms.return_value = rows.get("rooms", [dict(ROOM)])
     client.get_areas.return_value = rows.get("areas", [])
